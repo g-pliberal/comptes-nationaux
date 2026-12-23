@@ -21,10 +21,10 @@ signaler. Avec --commandes, il écrit les commandes qui archivent les nouvelles 
 nouvelle, ou, si le contenu reçu est celui d'une copie déjà archivée, inscrit dans la table des vérifications que cette
 copie est encore à jour à la date qu'annonce la source.
 
-Une source qui ne répond pas n'arrête pas la veille : elle est nommée, et comptée. Un serveur dont plusieurs adresses de
-suite restent sans réponse est abandonné : ses autres adresses ne sont pas essayées, et le rapport le dit. Lancé par GitHub, l'outil lui dit
-aussi combien de sources sont à revoir et combien n'ont pas répondu (`a_revoir` et `sans_reponse`, dans le fichier que
-désigne GITHUB_OUTPUT).
+Une source qui ne répond pas n'arrête pas la veille : elle est nommée, et comptée. Un serveur dont plusieurs adresses
+de suite restent sans réponse, ou qui prend plus d'une demi-heure, est abandonné : ses autres adresses ne sont pas
+essayées, et le rapport le dit. Lancé par GitHub, l'outil lui dit aussi combien de sources sont à revoir et combien
+n'ont pas répondu (`a_revoir` et `sans_reponse`, dans le fichier que désigne GITHUB_OUTPUT).
 """
 
 import argparse
@@ -47,6 +47,7 @@ from commun import BASE, RELEASES, decoder_html, lire, morceaux, ouvrir_copie, t
 ESSAIS = 6  # une veille n'insiste pas autant qu'un archivage : une source muette aujourd'hui sera revue la prochaine fois
 DELAI = 60  # secondes d'attente d'une connexion, ou de la suite d'une réponse
 SILENCES = 2  # adresses de suite sans réponse, chacune après tous ses essais, au bout desquelles un serveur est abandonné
+DUREE = 30 * 60  # secondes accordées à un serveur ; au-delà, trop lent, il est abandonné lui aussi
 PAUSE = 0.5  # secondes entre deux requêtes à un même serveur
 
 PORTAIL = re.compile(r"https://(data\.ofgl\.fr|data\.economie\.gouv\.fr|data\.drees\.solidarites-sante\.gouv\.fr)"
@@ -111,13 +112,14 @@ def panne(erreur):
 
 
 class Silence:
-    """Compte les adresses d'un serveur restées de suite sans réponse, pour l'abandonner au lieu d'attendre des heures."""
+    """Compte les adresses d'un serveur restées de suite sans réponse, et le temps passé à l'attendre, pour l'abandonner
+    au lieu d'y passer des heures."""
 
     def __init__(self):
-        self.suite = 0
+        self.suite, self.debut = 0, time.monotonic()
 
     def abandon(self):
-        return self.suite >= SILENCES
+        return self.suite >= SILENCES or time.monotonic() - self.debut > DUREE
 
     def repond(self):
         self.suite = 0
@@ -127,7 +129,7 @@ class Silence:
         self.suite = 0 if isinstance(erreur, urllib.error.HTTPError) else self.suite + 1
 
 
-NON_ESSAYEE = "non essayée : le serveur ne répond pas"
+NON_ESSAYEE = "non essayée : le serveur ne répond pas, ou trop lentement"
 
 
 def surveiller_portail(serveur, copies, verifications):
@@ -306,7 +308,7 @@ def rapport(constats, nombre):
     if constats["muettes"]:
         par_serveur = collections.Counter(urllib.parse.urlsplit(u).netloc for _, u, _ in constats["muettes"])
         lignes += ["## Sources sans réponse", "",
-                   "Ces serveurs n'ont pas répondu : ce qu'ils publient n'a pas été comparé cette fois. Ce que le ticket "
+                   "Ces serveurs n'ont pas répondu, ou trop lentement : ce qu'ils publient n'a pas été comparé cette fois. Ce que le ticket "
                    "signalait pour eux auparavant n'est pas repris ici et reste à revoir.", "",
                    "| Serveur | Jeux ou adresses non comparés |", "|---|---|"]
         lignes += [f"| {s}{' (abandonné)' if s in constats['abandonnes'] else ''} | {n} |"
