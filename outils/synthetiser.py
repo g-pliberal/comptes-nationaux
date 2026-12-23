@@ -9,6 +9,7 @@ calculées ici, à partir des chiffres publiés. Un chiffre que la base n'a pas 
 """
 
 import collections
+import re
 
 from commun import RACINE, lire, ressources_chiffres
 
@@ -142,6 +143,31 @@ def part(x, total):
     return "—" if x is None or not total else fr(100 * x / total, 1)
 
 
+def en_lettres(annees_):
+    """Des années en toutes lettres : « 2021 à 2024 », « 2022 et 2024 »."""
+    suivies = [int(a) for a in annees_]
+    if len(suivies) > 2 and suivies == list(range(suivies[0], suivies[-1] + 1)):
+        return f"{suivies[0]} à {suivies[-1]}"
+    return " et ".join(filter(None, [", ".join(annees_[:-1]), annees_[-1]]))
+
+
+def sans_approbation(textes, notes):
+    """Les phrases qui disent quels comptes aucune loi n'a approuvés. `textes` donne, pour chaque année, la source du
+    chiffre ; la fiche de cette source dit la loi que son texte est devenu, ou qui l'a rejeté."""
+    sans_loi = {a: notes[s] for a, s in sorted(textes.items()) if "loi n° " not in notes[s]}
+    rejetes = [a for a, note in sans_loi.items()
+               if re.search(r"[Rr]ejeté par l'Assemblée nationale [^.;]*, puis (?:définitivement )?par le Sénat", note)]
+    autres = [a for a in sans_loi if a not in rejetes]
+    phrases = []
+    if rejetes:
+        phrases.append(f"Le Parlement a rejeté les comptes de {en_lettres(rejetes)} : aucune loi ne les approuve, et "
+                       "leurs montants sont ceux du projet de loi rejeté.")
+    if autres:
+        phrases.append(f"Pour {en_lettres(autres)}, le projet de loi n'était pas devenu loi quand sa copie a été "
+                       "archivée.")
+    return " ".join(phrases)
+
+
 def retrait(libelle, niveau):
     return ("&nbsp;&nbsp;&nbsp;&nbsp;" * niveau) + libelle
 
@@ -237,7 +263,7 @@ def partie_prelevements(base, annee, titres):
     return lignes + [""] + base.sources_citees(titres)
 
 
-def partie_budget_etat(base, titres):
+def partie_budget_etat(base, titres, notes):
     lois = ("senat.", "an.")
     annees_ = sorted(set(base.annees("ETAT_LF", "LOLF.SOLDE_BUDGET_GENERAL_LFI", "MIO_EUR", sources=lois))
                      | set(base.annees("ETAT_LF", "LOLF.SOLDE_BUDGET_GENERAL", "EUR", sources=lois)))
@@ -245,29 +271,34 @@ def partie_budget_etat(base, titres):
         return []
     lignes = ["## Le budget de l'État : voté et exécuté", "",
               "Le solde du budget général de l'État, en milliards d'euros, en comptabilité budgétaire : celui que prévoit "
-              "la loi de finances initiale, puis celui que constate la loi qui approuve les comptes de l'année. Ce solde "
-              "n'est pas le déficit de l'État au sens des comptes nationaux, qui suit d'autres règles.", "",
+              "la loi de finances initiale, puis celui qu'arrête le projet de loi d'approbation des comptes de l'année "
+              "(de règlement jusqu'aux comptes de 2022). Ce solde n'est pas le déficit de l'État au sens des comptes nationaux, qui suit d'autres règles.", "",
               "| Année | Solde prévu par la loi de finances initiale | Solde exécuté | Exécuté − prévu |",
               "|---|---:|---:|---:|"]
+    textes = {}
     for a in annees_:
         prevu = base.valeur("ETAT_LF", "LOLF.SOLDE_BUDGET_GENERAL_LFI", a, ("MIO_EUR",), sources=lois)
         execute = base.valeur("ETAT_LF", "LOLF.SOLDE_BUDGET_GENERAL", a, ("EUR",), sources=lois)
+        if execute is not None:
+            textes[a] = base.cites[-1]["source_id"]
         ecart = None if prevu is None or execute is None else execute - prevu
         lignes.append(f"| {a} | {n(prevu, 1, True)} | {n(execute, 1, True)} | {n(ecart, 1, True)} |")
     lignes += ["", "La dernière colonne est calculée ici. Les lois de finances rectificatives, que la base enregistre "
                "aussi, révisent la prévision en cours d'année.", ""]
+    if avertissement := sans_approbation(textes, notes):
+        lignes += [avertissement, ""]
     return lignes + base.sources_citees(titres)
 
 
-def partie_secu(base, titres):
+def partie_secu(base, titres, notes):
     annees_ = base.annees("ROBSS", "COMPTES_SECU.RESULTAT_COMPTABLE")
     if not annees_:
         return []
     annee = annees_[-1]
     lignes = [f"## La sécurité sociale : les régimes de base en {annee}", "",
               "Les recettes, les dépenses et le résultat de l'ensemble des régimes obligatoires de base de sécurité "
-              "sociale, par branche, en milliards d'euros, tels que les approuve la loi. Les transferts entre branches "
-              "s'annulent dans l'ensemble, qui n'est donc pas la somme des branches.", "",
+              "sociale, par branche, en milliards d'euros, tels que les donne le texte soumis au Parlement pour approuver "
+              "les comptes de l'année. Les transferts entre branches s'annulent dans l'ensemble, qui n'est donc pas la somme des branches.", "",
               "| Branche | Recettes | Dépenses | Résultat |", "|---|---:|---:|---:|"]
     for branche, libelle in BRANCHES:
         v = lambda c: base.valeur("ROBSS", c, annee, fonction=branche)
@@ -277,10 +308,15 @@ def partie_secu(base, titres):
     if fsv is not None:
         lignes += ["", f"Avec le Fonds de solidarité vieillesse, le résultat est de {fr(fsv, 1, True)} milliards "
                    f"d'euros."]
+    resultats, textes = [], {}
+    for a in annees_:
+        resultats.append(base.valeur("ROBSS", "COMPTES_SECU.RESULTAT_COMPTABLE", a))
+        textes[a] = base.cites[-1]["source_id"]
     lignes += ["", "Le résultat de l'ensemble des régimes de base, année par année :", "",
                "| Année | " + " | ".join(annees_) + " |", "|---" * (len(annees_) + 1) + "|",
-               "| Résultat | " + " | ".join(n(base.valeur("ROBSS", "COMPTES_SECU.RESULTAT_COMPTABLE", a), 1, True)
-                                             for a in annees_) + " |", ""]
+               "| Résultat | " + " | ".join(n(r, 1, True) for r in resultats) + " |", ""]
+    if avertissement := sans_approbation(textes, notes):
+        lignes += [avertissement, ""]
     return lignes + base.sources_citees(titres)
 
 
@@ -355,7 +391,8 @@ def partie_contenu(base):
 
 def synthese():
     base = Base()
-    titres = {s["id"]: s["titre"] for s in lire("tables/sources.csv")}
+    sources = lire("tables/sources.csv")
+    titres, notes = ({s["id"]: s[champ] for s in sources} for champ in ("titre", "notes"))
     annees_ = base.annees("S13", "SEC2010.TE", sources=("insee.t3215",))
     annee = annees_[-1] if annees_ else ""
     lignes = ["# Synthèse des comptes publics de la France", "",
@@ -379,7 +416,8 @@ def synthese():
             "Les recettes de l'ensemble des administrations publiques.", RECETTES, "SEC2010.TR", "S13", "insee.t3201",
             titres)
         lignes += partie_prelevements(base, annee, titres)
-    lignes += partie_budget_etat(base, titres) + partie_secu(base, titres) + partie_collectivites(base, titres)
+    lignes += partie_budget_etat(base, titres, notes) + partie_secu(base, titres, notes)
+    lignes += partie_collectivites(base, titres)
     lignes += partie_fonction_publique(base, titres) + partie_contenu(base)
     return "\n".join(lignes).rstrip("\n") + "\n"
 

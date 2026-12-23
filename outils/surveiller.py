@@ -21,7 +21,8 @@ signaler. Avec --commandes, il écrit les commandes qui archivent les nouvelles 
 nouvelle, ou, si le contenu reçu est celui d'une copie déjà archivée, inscrit dans la table des vérifications que cette
 copie est encore à jour à la date qu'annonce la source.
 
-Une source qui ne répond pas n'arrête pas la veille : elle est nommée, et comptée. Lancé par GitHub, l'outil lui dit
+Une source qui ne répond pas n'arrête pas la veille : elle est nommée, et comptée. Un serveur dont plusieurs adresses de
+suite restent sans réponse est abandonné : ses autres adresses ne sont pas essayées, et le rapport le dit. Lancé par GitHub, l'outil lui dit
 aussi combien de sources sont à revoir et combien n'ont pas répondu (`a_revoir` et `sans_reponse`, dans le fichier que
 désigne GITHUB_OUTPUT).
 """
@@ -44,6 +45,8 @@ from archiver import date_annoncee, telecharger
 from commun import BASE, RELEASES, decoder_html, lire, morceaux, ouvrir_copie, texte_html
 
 ESSAIS = 6  # une veille n'insiste pas autant qu'un archivage : une source muette aujourd'hui sera revue la prochaine fois
+DELAI = 60  # secondes d'attente d'une connexion, ou de la suite d'une réponse
+SILENCES = 2  # adresses de suite sans réponse, chacune après tous ses essais, au bout desquelles un serveur est abandonné
 PAUSE = 0.5  # secondes entre deux requêtes à un même serveur
 
 PORTAIL = re.compile(r"https://(data\.ofgl\.fr|data\.economie\.gouv\.fr|data\.drees\.solidarites-sante\.gouv\.fr)"
@@ -89,14 +92,14 @@ def options_archivage(copie):
 
 
 def fiche_du_jeu(serveur, jeu):
-    return json.loads(telecharger(f"https://{serveur}/api/explore/v2.1/catalog/datasets/{jeu}", ESSAIS)[0])
+    return json.loads(telecharger(f"https://{serveur}/api/explore/v2.1/catalog/datasets/{jeu}", ESSAIS, DELAI)[0])
 
 
 def jeux_de_la_serie(serveur, serie):
     """Les identifiants des jeux du portail dont le nom commence par celui de la série."""
     requete = urllib.parse.urlencode({"where": f'startswith(dataset_id, "{serie}-")', "select": "dataset_id",
                                       "limit": 100})
-    reponse = json.loads(telecharger(f"https://{serveur}/api/explore/v2.1/catalog/datasets?{requete}", ESSAIS)[0])
+    reponse = json.loads(telecharger(f"https://{serveur}/api/explore/v2.1/catalog/datasets?{requete}", ESSAIS, DELAI)[0])
     return sorted(r["dataset_id"] for r in reponse["results"])
 
 
@@ -107,13 +110,38 @@ def panne(erreur):
     return False, f"sans réponse ({type(erreur).__name__})"
 
 
+class Silence:
+    """Compte les adresses d'un serveur restées de suite sans réponse, pour l'abandonner au lieu d'attendre des heures."""
+
+    def __init__(self):
+        self.suite = 0
+
+    def abandon(self):
+        return self.suite >= SILENCES
+
+    def repond(self):
+        self.suite = 0
+
+    def echoue(self, erreur):
+        # Une erreur HTTP est une réponse : le serveur n'est pas muet.
+        self.suite = 0 if isinstance(erreur, urllib.error.HTTPError) else self.suite + 1
+
+
+NON_ESSAYEE = "non essayée : le serveur ne répond pas"
+
+
 def surveiller_portail(serveur, copies, verifications):
     """Les constats sur les jeux d'un portail : jeux modifiés, pièces jointes à revoir, nouveaux millésimes."""
     constats = collections.defaultdict(list)
     par_jeu = collections.defaultdict(list)
     for copie in copies:
         par_jeu[PORTAIL.match(copie["url"]).group(2)].append(copie)
+    silence = Silence()
     for jeu, du_jeu in sorted(par_jeu.items()):
+        if silence.abandon():
+            constats["muettes"].append((du_jeu[0]["source_id"], f"https://{serveur}/explore/dataset/{jeu}/", NON_ESSAYEE))
+            constats["abandonnes"].append(serveur)
+            continue
         time.sleep(PAUSE)
         try:
             # Pour un export, la date qu'inscrit l'archivage ; pour une pièce jointe, la date de modification du jeu.
@@ -122,7 +150,9 @@ def surveiller_portail(serveur, copies, verifications):
             fiche = fiche_du_jeu(serveur, jeu)
             annoncee = instant(date_annoncee(serveur, fiche)) if exports else None
             modifie = instant(fiche["metas"]["default"]["modified"]) if jointes else None
+            silence.repond()
         except Exception as e:  # une source muette n'arrête pas la veille des autres
+            silence.echoue(e)
             disparue, texte = panne(e)
             constats["disparues" if disparue else "muettes"].append((du_jeu[0]["source_id"],
                                                                      f"https://{serveur}/explore/dataset/{jeu}/", texte))
@@ -138,10 +168,17 @@ def surveiller_portail(serveur, copies, verifications):
         if trouve := MILLESIME.fullmatch(jeu):
             series[trouve.group(1)].add(jeu)
     for serie, connus in sorted(series.items()):
+        if silence.abandon():
+            constats["muettes"].append((par_jeu[min(connus)][0]["source_id"], f"https://{serveur}/explore/?q={serie}",
+                                        NON_ESSAYEE))
+            constats["abandonnes"].append(serveur)
+            continue
         time.sleep(PAUSE)
         try:
             publies = jeux_de_la_serie(serveur, serie)
+            silence.repond()
         except Exception as e:
+            silence.echoue(e)
             constats["muettes"].append((par_jeu[min(connus)][0]["source_id"],
                                         f"https://{serveur}/explore/?q={serie}", panne(e)[1]))
             continue
@@ -179,11 +216,18 @@ def contenu_utile(chemin, contenu):
 def surveiller_fichiers(copies):
     """Les constats sur les fichiers d'un serveur : contenu changé, adresse disparue."""
     constats = collections.defaultdict(list)
+    silence = Silence()
     for copie in copies:
+        if silence.abandon():
+            constats["muettes"].append((copie["source_id"], copie["url"], NON_ESSAYEE))
+            constats["abandonnes"].append(urllib.parse.urlsplit(copie["url"]).netloc)
+            continue
         time.sleep(PAUSE)
         try:
-            contenu, _ = telecharger(copie["url"], ESSAIS)
+            contenu, _ = telecharger(copie["url"], ESSAIS, DELAI)
+            silence.repond()
         except Exception as e:
+            silence.echoue(e)
             disparue, texte = panne(e)
             constats["disparues" if disparue else "muettes"].append((copie["source_id"], copie["url"], texte))
             continue
@@ -220,11 +264,12 @@ def court(url, largeur=110):
 
 
 def rapport(constats, nombre):
-    """Le rapport de ce qui a changé, en Markdown ; rien s'il n'y a rien à signaler."""
-    if not any(constats[n] for n in ("jeux", "fichiers", "millesimes", "disparues")):
+    """Le rapport de ce qui a changé et des serveurs abandonnés, en Markdown ; rien s'il n'y a rien à signaler. Une
+    source isolée restée sans réponse n'en fait pas un, mais y figure si autre chose est à signaler."""
+    if not any(constats[n] for n in ("jeux", "fichiers", "millesimes", "disparues", "abandonnes")):
         return ""
     lignes = ["# Sources à revoir", "",
-              f"`outils/surveiller.py` a comparé les {nombre} adresses archivées à ce que publient leurs sources. "
+              f"`outils/surveiller.py` a comparé les adresses archivées ({nombre}) à ce que publient leurs sources. "
               "Une source qui a changé ne change rien à la base : ses copies archivées restent intactes, et la nouvelle "
               "version s'ajoute en l'archivant puis en l'important.", ""]
     if constats["jeux"]:
@@ -258,6 +303,17 @@ def rapport(constats, nombre):
                    "nouvelle adresse est à chercher.", "", "| Source | Adresse | Réponse |", "|---|---|---|"]
         lignes += [f"| `{s}` | {court(u)} | {t} |" for s, u, t in sorted(constats["disparues"])]
         lignes.append("")
+    if constats["muettes"]:
+        par_serveur = collections.Counter(urllib.parse.urlsplit(u).netloc for _, u, _ in constats["muettes"])
+        lignes += ["## Sources sans réponse", "",
+                   "Ces serveurs n'ont pas répondu : ce qu'ils publient n'a pas été comparé cette fois. Ce que le ticket "
+                   "signalait pour eux auparavant n'est pas repris ici et reste à revoir.", "",
+                   "| Serveur | Jeux ou adresses non comparés |", "|---|---|"]
+        lignes += [f"| {s}{' (abandonné)' if s in constats['abandonnes'] else ''} | {n} |"
+                   for s, n in sorted(par_serveur.items())]
+        lignes.append("")
+    if not any(constats[n] for n in ("jeux", "fichiers", "millesimes", "disparues")):
+        return "\n".join(lignes)
     lignes += ["## Pour mettre la base à jour", "", "```sh",
                "python3 outils/surveiller.py --commandes > a_archiver.sh   # les commandes d'archivage",
                "sh a_archiver.sh                                           # archive ce qui a changé, vérifie le reste",

@@ -171,7 +171,7 @@ Source : Insee, tableau 3.217 (`insee.t3217`, version du 2026-05-10).
 
 ## Le budget de l'État : voté et exécuté
 
-Le solde du budget général de l'État, en milliards d'euros, en comptabilité budgétaire : celui que prévoit la loi de finances initiale, puis celui que constate la loi qui approuve les comptes de l'année. Ce solde n'est pas le déficit de l'État au sens des comptes nationaux, qui suit d'autres règles.
+Le solde du budget général de l'État, en milliards d'euros, en comptabilité budgétaire : celui que prévoit la loi de finances initiale, puis celui qu'arrête le projet de loi d'approbation des comptes de l'année (de règlement jusqu'aux comptes de 2022). Ce solde n'est pas le déficit de l'État au sens des comptes nationaux, qui suit d'autres règles.
 
 | Année | Solde prévu par la loi de finances initiale | Solde exécuté | Exécuté − prévu |
 |---|---:|---:|---:|
@@ -199,11 +199,13 @@ Le solde du budget général de l'État, en milliards d'euros, en comptabilité 
 
 La dernière colonne est calculée ici. Les lois de finances rectificatives, que la base enregistre aussi, révisent la prévision en cours d'année.
 
+Le Parlement a rejeté les comptes de 2021 à 2024 : aucune loi ne les approuve, et leurs montants sont ceux du projet de loi rejeté. Pour 2025, le projet de loi n'était pas devenu loi quand sa copie a été archivée.
+
 Sources : 41 publications (Assemblée nationale (textes de loi) : `base/tables/chiffres/an/`, Sénat (textes de loi) : `base/tables/chiffres/senat/`).
 
 ## La sécurité sociale : les régimes de base en 2025
 
-Les recettes, les dépenses et le résultat de l'ensemble des régimes obligatoires de base de sécurité sociale, par branche, en milliards d'euros, tels que les approuve la loi. Les transferts entre branches s'annulent dans l'ensemble, qui n'est donc pas la somme des branches.
+Les recettes, les dépenses et le résultat de l'ensemble des régimes obligatoires de base de sécurité sociale, par branche, en milliards d'euros, tels que les donne le texte soumis au Parlement pour approuver les comptes de l'année. Les transferts entre branches s'annulent dans l'ensemble, qui n'est donc pas la somme des branches.
 
 | Branche | Recettes | Dépenses | Résultat |
 |---|---:|---:|---:|
@@ -221,6 +223,8 @@ Le résultat de l'ensemble des régimes de base, année par année :
 | Année | 2004 | 2005 | 2006 | 2007 | 2008 | 2009 | 2010 | 2011 | 2012 | 2013 | 2014 | 2015 | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Résultat | −11,5 | −11,4 | −7,8 | −9,1 | −9,7 | −21,7 | −25,5 | −19,1 | −15,1 | −13,1 | −9,3 | −6,3 | −3,4 | −1,9 | +0,3 | −0,2 | −37,3 | −27,7 | −21,0 | −11,9 | −16,4 | −22,0 |
+
+Le Parlement a rejeté les comptes de 2022 à 2024 : aucune loi ne les approuve, et leurs montants sont ceux du projet de loi rejeté. Pour 2025, le projet de loi n'était pas devenu loi quand sa copie a été archivée.
 
 Sources : 22 publications (Sénat (textes de loi) : `base/tables/chiffres/senat/`).
 

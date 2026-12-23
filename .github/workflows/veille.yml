@@ -26,6 +26,8 @@ jobs:
           python-version: "3.12"
       - name: Comparer les sources à leurs copies archivées
         id: veille
+        # Bien plus que les quelques minutes habituelles ; au-delà, la veille est arrêtée et le dernier pas le signale.
+        timeout-minutes: 60
         run: |
           set -o pipefail
           python3 outils/surveiller.py --rapport veille.md | tee -a "$GITHUB_STEP_SUMMARY"
@@ -46,4 +48,15 @@ jobs:
           elif ! diff -q <(gh issue view "$numero" --json body --jq .body | tr -d '\r') corps.md > /dev/null; then
             gh issue edit "$numero" --body-file corps.md
             gh issue comment "$numero" --body "La liste des sources à revoir a changé le $(date -u +%F)."
+          fi
+      - name: Signaler que la veille n'a pas abouti
+        if: failure()
+        run: |
+          gh label create veille --description "Sources à revoir, signalées par la veille" --color 0e8a16 --force
+          message="La veille du $(date -u +%F) n'a pas abouti : la liste des sources à revoir n'est pas à jour. Journal : $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          numero=$(gh issue list --label veille --state open --json number --jq '.[0].number // empty')
+          if [ -n "$numero" ]; then
+            gh issue comment "$numero" --body "$message"
+          else
+            gh issue create --title "Sources à revoir" --label veille --body "$message"
           fi
