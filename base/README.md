@@ -236,7 +236,7 @@ Elle ne voit pas une nouvelle édition publiée à une nouvelle adresse : un tab
 
 Un jeu de données peut avoir changé sans que chacun de ses exports ait changé. En archivant de nouveau un export identique à sa copie, `archiver.py` n'inscrit pas de doublon : il inscrit dans `tables/verifications.csv` que la copie est encore à jour à la date qu'annonce la source, et la veille ne la signale plus.
 
-GitHub lance la veille chaque lundi (`.github/workflows/veille.yml`) et tient à jour un ticket « Sources à revoir », qu'il ferme quand il n'y a plus rien à revoir.
+GitHub lance la veille chaque lundi (`.github/workflows/veille.yml`) et tient à jour un ticket « Sources à revoir », qu'il ferme quand il n'y a plus rien à revoir. Un serveur qui ne répond pas est abandonné après deux adresses restées muettes de suite, ou au bout d'une demi-heure, et le ticket le dit ; si la veille elle-même échoue ou dépasse une heure, un commentaire du ticket le signale.
 
 Cité par un tiers : déclarer la source, puis ajouter la ligne dans `tables/chiffres/tiers.csv` avec l'endroit exact où figure le chiffre, et lancer le contrôle. Le contrôle refuse un identifiant qui ne correspond pas à la fiche.
 

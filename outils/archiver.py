@@ -63,12 +63,13 @@ def contexte(url):
     return ctx
 
 
-def telecharger(url, essais=ESSAIS):
-    """(contenu, type de contenu). Le transfert peut être compressé (gzip) : le contenu est celui qu'il porte."""
+def telecharger(url, essais=ESSAIS, delai=300):
+    """(contenu, type de contenu). `delai` borne, en secondes, l'attente d'une connexion ou de la suite d'une réponse. Le
+    transfert peut être compressé (gzip) : le contenu est celui qu'il porte."""
     for essai in range(1, essais + 1):
         try:
             requete = urllib.request.Request(url, headers={"User-Agent": AGENT, "Accept-Encoding": "gzip"})
-            with urllib.request.urlopen(requete, timeout=300, context=contexte(url)) as reponse:
+            with urllib.request.urlopen(requete, timeout=delai, context=contexte(url)) as reponse:
                 recu = reponse.read()
                 attendu = reponse.headers.get("Content-Length")
                 if attendu is not None and int(attendu) != len(recu):
