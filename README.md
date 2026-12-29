@@ -8,6 +8,8 @@ La [synthèse](SYNTHESE.md) présente les recettes et dépenses constatées pour
 
 Les [archives des prévisions](archives/PREVISIONS.md) permettent de comparer le budget initial aux résultats de chaque exercice. Un projet de loi d'approbation des comptes peut présenter les montants exécutés même si le Parlement rejette le texte. La synthèse précise les votes documentés et signale les écarts entre sources.
 
+Le [contrôle du budget général de l'État](controles/budget_general.md) rapproche les recettes annuelles des cumuls de décembre de l'Insee. Il vérifie aussi les prélèvements sur recettes à partir des balances de la DGFiP et compare les comptes exécutés aux tableaux de la Cour des comptes. Un écart entre publications appelle une vérification et ne suffit pas à établir une erreur.
+
 Avant de comparer les subventions par commune, consulter les [contrôles des subventions](controles/coherence.md#vérification-des-communes-bénéficiaires). On peut retrouver chaque ligne signalée dans sa copie d'origine.
 
 | Point à vérifier | Liste des projets |
@@ -65,6 +67,7 @@ python3 outils/valider.py              # contrôle les tables, les références 
                                        # et relit chaque chiffre publié dans sa copie archivée
 python3 outils/controler_coherence.py  # refait le rapport de cohérence des sources
 python3 outils/synthetiser.py          # refait la synthèse, les archives des prévisions et les indicateurs
+python3 outils/recouper_budget.py      # recoupe les comptes exécutés avec l'Insee, la DGFiP et la Cour des comptes
 python3 outils/construire.py           # construit la base SQLite interrogeable
 PYTHONPATH=outils python3 tests/verifier_base.py  # compare les totaux et les alertes de la base aux listes de contrôle
 ```
@@ -78,6 +81,10 @@ python3 outils/surveiller.py           # compare ce que publie chaque source à 
 ```
 
 GitHub lance cette veille chaque lundi et tient à jour un [ticket « Sources à revoir »](https://github.com/g-pliberal/comptes-nationaux/issues?q=is%3Aissue+label%3Aveille). Il indique les jeux modifiés, les nouveaux millésimes, les adresses disparues et les sources que la veille n'a pas pu vérifier. Pour les classeurs XLSX et les séries SDMX de l'Insee, le rapport précise combien de valeurs numériques ont changé. Une nouvelle version s'ajoute à la base en l'archivant puis en l'important. Les copies déjà archivées ne changent jamais.
+
+Pour le budget de l'État, la veille distingue les mois ajoutés ou retirés des montants et statuts révisés. Elle détaille chaque changement de cumul en décembre. Elle recherche également les nouveaux rapports budgétaires et certifications de la Cour des comptes selon les adresses annuelles récentes. Un changement d'adresse peut lui échapper. Toute nouvelle publication reste à examiner avant son intégration.
+
+Quand le script de veille ou son automatisation change sur `main`, [GitHub teste la veille du budget](https://github.com/g-pliberal/comptes-nationaux/actions/workflows/veille.yml) en lecture seule. Seule la veille complète met à jour le ticket.
 
 ## Principes
 

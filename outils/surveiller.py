@@ -13,8 +13,9 @@ texte, sans ses balises. Sont aussi signalés une
 adresse qui n'existe plus, et, pour une série de jeux millésimés (« …-fichier-global-2025 »), un jeu d'un millésime
 plus récent que ceux que la base a archivés.
 
-Ce que l'outil ne voit pas : une nouvelle édition publiée à une nouvelle adresse (un tableau de l'Insee change
-d'adresse à chaque campagne de comptes, une loi de finances est un nouveau texte).
+Pour les rapports budgétaires et les certifications de la Cour des comptes, la veille vérifie aussi les adresses
+annuelles selon les modèles récents du site. Une adresse qui change de forme, un nouveau tableau de l'Insee
+ou un nouveau texte de loi peuvent échapper à la veille.
 
 L'outil ne modifie rien. Avec --rapport, il écrit ce qui a changé dans le fichier, qu'il supprime s'il n'y a rien à
 signaler. Avec --commandes, il écrit les commandes qui archivent les nouvelles versions : `archiver.py` inscrit une copie
@@ -38,8 +39,10 @@ import pathlib
 import re
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
+import xml.etree.ElementTree as ET
 
 from archiver import date_annoncee, telecharger
 from commun import (BASE, RELEASES, decoder_html, feuilles_xlsx, lire, lire_sdmx, lire_xlsx, morceaux, ouvrir_copie,
@@ -49,6 +52,17 @@ from commun import (BASE, RELEASES, decoder_html, feuilles_xlsx, lire, lire_sdmx
 ESSAIS = 2
 DELAI = 30  # secondes d'attente par opération réseau
 PAUSE = 0.5  # secondes entre deux requêtes à un même serveur
+
+# Libellés locaux pour le rapport, indépendants du texte reçu du serveur.
+SERIES_ETAT = {"001717255": ("SGE", "Solde général d'exécution"),
+               "001717256": ("DEP", "Dépenses, prélèvements sur recettes compris"),
+               "001717257": ("REC", "Recettes avant prélèvements sur recettes"),
+               "001717258": ("SCS", "Solde des comptes spéciaux")}
+QUALITES_ETAT = {"DEF": "définitif", "PROV": "provisoire"}
+PUBLICATIONS_COUR = {
+    "rbde": ("le-budget-de-letat-en-{}-resultats-et-gestion", "Budget de l'État"),
+    "certification": ("certification-des-comptes-de-letat-exercice-{}", "Certification des comptes de l'État"),
+}
 
 PORTAIL = re.compile(r"https://(data\.ofgl\.fr|data\.economie\.gouv\.fr|data\.drees\.solidarites-sante\.gouv\.fr)"
                      r"/api/(?:explore/v2\.1|v2)/catalog/datasets/([^/?]+)/(exports|attachments)/")
@@ -206,6 +220,84 @@ def variation_insee(chemin, archive, recu):
             sum(avant[c] != apres[c] for c in avant.keys() & apres.keys()))
 
 
+def cumuls_etat(contenu):
+    """Les quatre séries mensuelles COMPTES-ETAT. Vérifier aussi la structure avant de conclure à un retrait."""
+    racine = ET.fromstring(contenu)
+    if racine.tag.split("}")[-1] != "StructureSpecificData" or len(racine.findall("{*}DataSet")) != 1:
+        raise ValueError("format SDMX inattendu")
+    series = {}
+    for serie in racine.find("{*}DataSet"):
+        code = serie.get("IDBANK")
+        if serie.tag.split("}")[-1] != "Series" or code not in SERIES_ETAT or code in series or not len(serie):
+            raise ValueError("série inattendue, répétée ou vide")
+        attendus = {"INDICATEUR": SERIES_ETAT[code][0], "FREQ": "M", "NATURE": "CUMUL_DEBUT_ANNEE",
+                    "UNIT_MEASURE": "EUROS", "UNIT_MULT": "6", "DECIMALS": "0", "REF_AREA": "FE", "CORRECTION": "BRUT"}
+        if any(serie.get(cle) != valeur for cle, valeur in attendus.items()) or not instant(serie.get("LAST_UPDATE", "")):
+            raise ValueError("caractéristiques de la série incompatibles")
+        series[code] = {}
+        for obs in serie:
+            mois, valeur = obs.get("TIME_PERIOD", ""), obs.get("OBS_VALUE", "")
+            qualite, statut = obs.get("OBS_QUAL"), obs.get("OBS_STATUS", "")
+            if (obs.tag.split("}")[-1] != "Obs" or not re.fullmatch(r"[1-9][0-9]{3}-(?:0[1-9]|1[0-2])", mois)
+                    or mois in series[code] or qualite not in QUALITES_ETAT or not re.fullmatch("[A-Z]", statut)):
+                raise ValueError("observation mensuelle invalide ou répétée")
+            # La série est publiée au million entier. Refuser les valeurs absentes, non finies ou fractionnaires.
+            if not re.fullmatch(r"[+-]?[0-9]+(?:\.0+)?", valeur):
+                raise ValueError("montant invalide")
+            series[code][mois] = (int(valeur.split(".")[0]), QUALITES_ETAT[qualite], statut)
+    if series.keys() != SERIES_ETAT.keys():
+        raise ValueError("série manquante")
+    return series
+
+
+def variation_etat(archive, recu):
+    """Compter par série les mois ajoutés ou retirés, puis les révisions sur les seuls mois communs."""
+    avant, apres = cumuls_etat(archive), cumuls_etat(recu)
+    bilan, decembres = {}, []
+    for code in SERIES_ETAT:
+        a, b = avant[code], apres[code]
+        ajouts, retraits = b.keys() - a.keys(), a.keys() - b.keys()
+        communs = a.keys() & b.keys()
+        revisions = {m for m in communs if a[m][0] != b[m][0]}
+        statuts = {m for m in communs if a[m][1:] != b[m][1:]}
+        bilan[code] = (ajouts, retraits, revisions, statuts)
+        for mois in ajouts | retraits | revisions | statuts:
+            if mois.endswith("-12"):
+                decembres.append((mois[:4], code, a.get(mois), b.get(mois)))
+    totaux = tuple(sum(len(postes[i]) for postes in bilan.values()) for i in range(3))
+    return totaux, (bilan, sorted(decembres))
+
+
+def nouvelles_publications_cour(copies, constats, annee):
+    """Chercher les éditions suivantes jusqu'au dernier exercice clos, sans confondre une erreur HTTP et un rapport."""
+    for collection, (modele, libelle) in PUBLICATIONS_COUR.items():
+        prefixe = f"ccomptes.{collection}-"
+        exercices = [int(c["source_id"][-4:]) for c in copies
+                     if re.fullmatch(re.escape(prefixe) + r"[0-9]{4}", c["source_id"])]
+        if not exercices:
+            continue
+        for exercice in range(max(exercices) + 1, annee):
+            url = "https://www.ccomptes.fr/fr/publications/" + modele.format(exercice)
+            source = prefixe + str(exercice)
+            time.sleep(PAUSE)
+            try:
+                contenu, _ = telecharger(url, ESSAIS, DELAI)
+                page = decoder_html(contenu)
+                titres = re.findall(r"<h1\b[^>]*>(.*?)</h1\s*>", page, flags=re.I | re.S)
+                titre = unicodedata.normalize("NFKD", texte_html(" ".join(titres)).lower())
+                mots = re.findall("[a-z0-9]+", "".join(c for c in titre if not unicodedata.combining(c)))
+                attendus = {"budget", "etat"} if collection == "rbde" else {"certification", "comptes", "etat"}
+                pdf = r"""href\s*=\s*["'](?:https://www\.ccomptes\.fr)?/sites/default/files/[^"']+\.pdf(?:[?#][^"']*)?["']"""
+                if not attendus.issubset(mots) or str(exercice) not in mots or not re.search(pdf, page, re.I):
+                    constats["muettes"].append((source, url, "page sans titre ou rapport PDF vérifiable"))
+                    continue
+                constats["publications"].append((libelle, exercice, url))
+            except Exception as e:
+                absente, motif = panne(e)
+                if not absente:  # Une adresse future sans page ne correspond pas à une archive disparue.
+                    constats["muettes"].append((source, url, motif))
+
+
 def surveiller_fichiers(copies):
     """Les constats sur les fichiers d'un serveur : contenu changé, adresse disparue."""
     constats = collections.defaultdict(list)
@@ -223,16 +315,24 @@ def surveiller_fichiers(copies):
         with ouvrir_copie(BASE / copie["chemin"]) as f:
             archive = f.read()
         if contenu_utile(copie["chemin"], contenu) != contenu_utile(copie["chemin"], archive):
+            if copie["chemin"].endswith(".pdf") and not contenu.lstrip().startswith(b"%PDF-"):
+                constats["muettes"].append((copie["source_id"], copie["url"], "réponse différente d'un PDF"))
+                continue
             changement = {"copie": copie, "sha256": empreinte, "octets": len(contenu)}
-            if copie["source_id"].startswith("insee.") and copie["chemin"].endswith((".xml", ".xlsx")):
+            budget_etat = copie["source_id"] == "insee.bdm-comptes-etat"
+            if budget_etat or (copie["source_id"].startswith("insee.") and copie["chemin"].endswith((".xml", ".xlsx"))):
                 try:
-                    changement["variation"] = variation_insee(copie["chemin"], archive, contenu)
+                    if budget_etat:
+                        changement["variation"], changement["budget_etat"] = variation_etat(archive, contenu)
+                    else:
+                        changement["variation"] = variation_insee(copie["chemin"], archive, contenu)
                 except Exception as e:
                     # Une page d'erreur renvoyée avec le statut 200 ne doit pas être proposée à l'archivage.
                     constats["muettes"].append((copie["source_id"], copie["url"],
                                                 f"contenu non vérifiable ({type(e).__name__})"))
                     continue
             constats["fichiers"].append(changement)
+    nouvelles_publications_cour(copies, constats, datetime.date.today().year)
     return constats
 
 
@@ -258,9 +358,41 @@ def court(url, largeur=110):
     return url if len(url) <= largeur else url[:largeur - 1] + "…"
 
 
+def rapport_etat(bilan, decembres):
+    """Les mois concernés et les montants comparables aux comptes annuels, sans reprendre les textes du fichier."""
+    def mois(periodes):
+        if len(periodes) > 3:
+            return f"{len(periodes)} (entre {min(periodes)} et {max(periodes)})"
+        return ", ".join(sorted(periodes)) or "—"
+
+    def observation(obs):
+        if obs is None:
+            return "—"
+        montant, qualite, statut = obs
+        nombre = format(montant, ",").replace(",", " ").replace("-", "−")
+        return f"{nombre} ({qualite}, {statut})"
+
+    lignes = ["### Budget de l'État — cumuls mensuels de l'Insee", "",
+              "Les révisions de montant et les changements de statut portent sur les mois communs aux deux versions.", "",
+              "| Série | Mois ajoutés | Mois retirés | Montants révisés | Statuts modifiés |", "|---|---|---|---|---|"]
+    for code, postes in bilan.items():
+        lignes.append(f"| `{code}` {SERIES_ETAT[code][1]} | " + " | ".join(map(mois, postes)) + " |")
+    lignes.append("")
+    if decembres:
+        lignes += ["**Cumuls de janvier à décembre modifiés**, en millions d'euros. Le statut indique la qualité "
+                   "de l'observation et son code SDMX. Un tiret indique un mois absent.", "",
+                   "| Année | Série | Copie archivée | Fichier reçu |", "|---|---|---:|---:|"]
+        lignes += [f"| {annee} | {SERIES_ETAT[code][1]} | {observation(a)} | {observation(b)} |"
+                   for annee, code, a, b in decembres]
+        lignes.append("")
+    else:
+        lignes += ["Les cumuls de décembre et leurs statuts sont inchangés.", ""]
+    return lignes
+
+
 def rapport(constats, nombre):
     """Le rapport de ce qui a changé, en Markdown ; rien s'il n'y a rien à signaler."""
-    if not any(constats[n] for n in ("jeux", "fichiers", "millesimes", "disparues", "muettes")):
+    if not any(constats[n] for n in ("jeux", "fichiers", "millesimes", "publications", "disparues", "muettes")):
         return ""
     lignes = ["# Sources à revoir", "",
               f"La veille porte sur {nombre} adresses archivées. Les copies existantes restent intactes. "
@@ -268,6 +400,12 @@ def rapport(constats, nombre):
     if constats["muettes"]:
         lignes += [f"**Vérification incomplète.** {len(constats['muettes'])} contrôle(s) sans résultat. "
                    "Les sources concernées restent à vérifier.", ""]
+    if constats["publications"]:
+        lignes += ["## Nouvelles publications de la Cour des comptes", "",
+                   "La page de l'exercice et un lien PDF ont été repérés. Il reste à vérifier le rapport, "
+                   "son périmètre et ses colonnes d'exécution avant de l'intégrer.", ""]
+        lignes += [f"- [{titre} pour {a}]({url})" for titre, a, url in sorted(constats["publications"])]
+        lignes.append("")
     if constats["jeux"]:
         lignes += ["## Jeux de données modifiés sur leur portail", "",
                    "Le portail annonce une date de modification plus récente que celle des copies archivées. Un jeu peut "
@@ -296,6 +434,9 @@ def rapport(constats, nombre):
                        "|---|---:|---:|---:|"]
             lignes += [f"| `{c}` | {a} | {r} | {m} |" for c, a, r, m in chiffres]
             lignes.append("")
+        for fichier in constats["fichiers"]:
+            if "budget_etat" in fichier:
+                lignes += rapport_etat(*fichier["budget_etat"])
     if constats["millesimes"]:
         lignes += ["## Nouveaux millésimes", "",
                    "Un jeu d'un millésime plus récent que ceux que la base a archivés dans la même série.", "",
@@ -361,12 +502,13 @@ def main():
         print(f"sans réponse : {source} {url} ({raison})", file=journal)
     print(f"{len(copies)} adresses suivies : {len(constats['jeux'])} jeux de données modifiés, "
           f"{len(constats['fichiers'])} fichiers changés, {len(constats['millesimes'])} nouveaux millésimes, "
+          f"{len(constats['publications'])} nouvelles publications, "
           f"{len(constats['disparues'])} adresses disparues, {len(constats['muettes'])} contrôles sans résultat.",
           file=journal)
     if texte and not args.rapport and not args.commandes:
         print("\n" + texte, end="")
     if os.environ.get("GITHUB_OUTPUT"):
-        a_revoir = sum(len(constats[n]) for n in ("jeux", "fichiers", "millesimes", "disparues"))
+        a_revoir = sum(len(constats[n]) for n in ("jeux", "fichiers", "millesimes", "publications", "disparues"))
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
             f.write(f"a_revoir={a_revoir}\nsans_reponse={len(constats['muettes'])}\n")
 

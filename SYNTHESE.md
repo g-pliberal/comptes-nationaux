@@ -252,6 +252,8 @@ Pour chaque exercice, les recettes moins les dépenses redonnent le solde publi�
 
 Pour le poste « recettes », les écarts dépassent les arrondis en 2010 (+0,609 M€), 2016 (+52,143 M€), 2017 (+1,584 M€), 2018 (+28,925 M€). Le signe indique le sens de l'écart (Insee moins compte annuel).
 
+Le [contrôle détaillé du budget général](controles/budget_general.md) montre comment les recettes annuelles sont reconstituées. Il compare aussi les prélèvements avec les balances de la DGFiP et les montants exécutés avec les rapports de la Cour des comptes.
+
 **Lecture des votes**
 
 Après la clôture de l'exercice, le gouvernement présente les recettes et dépenses réalisées dans un projet de loi de règlement ou d'approbation des comptes. Le Parlement peut rejeter ce texte sans que cela remette en cause la réalité des opérations enregistrées.

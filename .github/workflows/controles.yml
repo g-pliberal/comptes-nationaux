@@ -77,6 +77,11 @@ jobs:
           python3 outils/synthetiser.py
           git add --intent-to-add -- SYNTHESE.md archives/PREVISIONS.md annexes/INDICATEURS.md
           git diff --exit-code -- SYNTHESE.md archives/PREVISIONS.md annexes/INDICATEURS.md
+      - name: Recouper le budget général avec l'Insee, la DGFiP et la Cour des comptes
+        run: |
+          python3 outils/recouper_budget.py
+          git add --intent-to-add -- controles/budget_general.md
+          git diff --exit-code -- controles/budget_general.md
       - name: Vérifier que le rapport de cohérence est à jour
         run: |
           python3 outils/controler_coherence.py

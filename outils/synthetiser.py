@@ -479,6 +479,9 @@ def partie_budget_etat(base, titres):
             differences += ["", f"Pour le poste « {poste} », les écarts dépassent les arrondis en "
                             + ", ".join(ecarts) + ". Le signe indique le sens de l'écart (Insee moins compte annuel)."]
     lignes += differences
+    lignes += ["", "Le [contrôle détaillé du budget général](controles/budget_general.md) montre comment "
+               "les recettes annuelles sont reconstituées. Il compare aussi les prélèvements avec les balances "
+               "de la DGFiP et les montants exécutés avec les rapports de la Cour des comptes."]
     lignes += ["", "**Lecture des votes**", "",
                "Après la clôture de l'exercice, le gouvernement présente les recettes et dépenses réalisées "
                "dans un projet de loi de règlement ou d'approbation des comptes. Le Parlement peut rejeter "

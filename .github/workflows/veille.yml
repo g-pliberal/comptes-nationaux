@@ -4,23 +4,50 @@ name: Veille des sources
 # ticket du dépôt, tenu à jour d'une semaine à l'autre et fermé quand il n'y a plus rien à revoir et que toutes les
 # sources ont répondu.
 on:
+  push:
+    branches: [main]
+    paths:
+      - outils/surveiller.py
+      - .github/workflows/veille.yml
   schedule:
     - cron: "17 4 * * 1"
   workflow_dispatch:
 
 permissions:
   contents: read
-  issues: write
 
 jobs:
-  veille:
-    name: Chercher de nouvelles versions des sources
+  budget:
+    name: Vérifier la veille du budget général
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Comparer les publications budgétaires sans modifier le ticket de veille
+        run: |
+          python3 outils/surveiller.py --source insee.bdm-comptes-etat --source insee.t3107 \
+            --source dgfip.balances-comptes-etat --source ccomptes.rbde- --source ccomptes.certification- \
+            --rapport budget.md
+          if [ -s budget.md ]; then
+            cat budget.md | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+  veille:
+    name: Chercher de nouvelles versions des sources
+    if: github.event_name != 'push'
+    permissions:
+      contents: read
+      issues: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -31,6 +58,9 @@ jobs:
           python3 outils/surveiller.py --rapport veille.md | tee -a "$GITHUB_STEP_SUMMARY"
           if [ -s veille.md ]; then cat veille.md >> "$GITHUB_STEP_SUMMARY"; fi
       - name: Tenir à jour le ticket des sources à revoir
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           gh label create veille --description "Sources à revoir, signalées par la veille" --color 0e8a16 --force
           numero=$(gh issue list --label veille --state open --json number --jq '.[0].number // empty')
