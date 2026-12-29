@@ -20,6 +20,9 @@ subvention ou un coût illisible ou absent, un bénéficiaire qu'aucun code ne d
 numéro Siren de neuf chiffres), une subvention qui dépasse le coût du projet. Puis il inscrit la copie dans
 tables/fichiers_subventions.csv, avec le nombre de ses projets, de leurs bénéficiaires et le total des subventions. La
 version d'une copie est la date de dépôt du fichier sur data.gouv.fr.
+
+Le rapport de cohérence et la construction de la base comparent les deux identifiants des communes à ceux de la
+liste de l'OFGL du même exercice. Ce contrôle laisse les projets et les totaux de la source inchangés.
 """
 
 import csv
@@ -50,6 +53,51 @@ def beneficiaire(ligne):
     if ligne["beneficiaire_type"] == "commune" and re.fullmatch(COMMUNE, insee):
         return insee
     return siren if re.fullmatch(SIREN, siren) else ""
+
+
+def index_communes(fiches):
+    """Code Insee de l'exercice → Siren, ou chaîne vide si plusieurs communes portent le code.
+
+    `fiches` est la liste OFGL de l'exercice, par Siren. Le champ `insee` conserve le code de l'année, même
+    quand `com_code` a changé depuis. Une liste absente donne un index vide.
+    """
+    par_insee = {}
+    if not fiches:
+        return par_insee
+    for siren, fiche in fiches.items():
+        code = fiche["insee"]
+        if re.fullmatch(COMMUNE, code) and re.fullmatch(SIREN, siren):
+            par_insee[code] = siren if code not in par_insee else ""
+    return par_insee
+
+
+def verifier_beneficiaire(ligne, fiches, par_insee):
+    """(état, Siren associé au code Insee, code Insee associé au Siren) d'un projet, avec la liste OFGL de son
+    exercice et son index. Seuls deux identifiants connus et non ambigus peuvent être en conflit. Un code Insee
+    partagé reste ambigu même si le Siren manque. Dans les autres cas, un dossier communal sans l'un des codes
+    ou avec un code mal formé est incomplet. Ainsi, certaines lignes parisiennes
+    sans Siren portent « 75000 » et ne peuvent être rattachées à « 75056 » sur la seule foi de leur nom.
+    """
+    if ligne["beneficiaire_type"] != "commune":
+        return "hors_champ", "", ""
+    insee, siren = ligne["beneficiaire_code_insee"].strip(), ligne["beneficiaire_siren"].strip()
+    if par_insee.get(insee) == "":
+        return "ambigu", "", fiches.get(siren, {}).get("insee", "")
+    if not re.fullmatch(COMMUNE, insee) or not re.fullmatch(SIREN, siren):
+        return "incomplet", "", ""
+    if not fiches:
+        return "sans_referentiel", "", ""
+    siren_attendu = par_insee.get(insee, "")
+    insee_attendu = fiches.get(siren, {}).get("insee", "")
+    if insee_attendu not in par_insee:
+        insee_attendu = ""
+    if par_insee.get(insee_attendu) == "":
+        etat = "ambigu"
+    elif not siren_attendu or not insee_attendu:
+        etat = "inconnu"
+    else:
+        etat = "concordant" if siren_attendu == siren else "conflit"
+    return etat, siren_attendu, insee_attendu
 
 
 def projets(fichier, referentiel=None):

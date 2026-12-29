@@ -45,12 +45,13 @@ import urllib.parse
 from commun import BASE, champs, ecrire, lire, lire_export_ofgl
 
 PORTAIL = "https://data.ofgl.fr/api/explore/v2.1/catalog/datasets/"
+COMMUNES = "ofgl.base-communes-consolidee"
 # Jeux de données lus : source → (jeu de données du portail, champs de la liste des collectivités).
 JEUX = {
     "ofgl.base-gfp-consolidee": ("ofgl-base-gfp-consolidee", ["siren", "lbudg", "categ", "nat_juridique",
                                                               "mode_financement", "dep_code", "reg_code", "ptot"]),
-    "ofgl.base-communes-consolidee": ("ofgl-base-communes-consolidee", ["siren", "insee", "com_code", "lbudg", "categ",
-                                                                        "dep_code", "reg_code", "epci_code", "ptot"]),
+    COMMUNES: ("ofgl-base-communes-consolidee", ["siren", "insee", "com_code", "lbudg", "categ",
+                                                "dep_code", "reg_code", "epci_code", "ptot"]),
     "ofgl.base-departements-consolidee": ("ofgl-base-departements-consolidee", ["siren", "lbudg", "categ", "dep_code",
                                                                                 "reg_code", "ptot"]),
     "ofgl.base-regions-consolidee": ("ofgl-base-regions-consolidee", ["siren", "lbudg", "categ", "reg_code", "ptot"]),
@@ -317,6 +318,16 @@ def montants_dotations(fichier, marges=False):
         vues.add((code, variable))
         resultat.append((code, variable, montant(texte, lieu)) + ((marge(texte),) if marges else ()))
     return resultat
+
+
+def listes_retenues():
+    """La dernière liste publiée pour chaque couple (source, exercice), jamais celle d'une autre année."""
+    retenues = {}
+    for i in lire("tables/fichiers_collectivites.csv"):
+        cle = (i["source_id"], i["exercice"])
+        if i["contenu"] == "collectivites" and (cle not in retenues or i["version"] > retenues[cle]["version"]):
+            retenues[cle] = i
+    return retenues
 
 
 def collectivites(fichier):

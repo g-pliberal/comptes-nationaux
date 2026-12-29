@@ -182,7 +182,8 @@ WHERE f.version = (SELECT MAX(g.version) FROM fichiers_rei g WHERE g.exercice = 
 -- récente de chaque exercice de la liste de la DGCL, avec le libellé de la dotation.
 CREATE VIEW v_subventions_investissement AS
 SELECT f.exercice, f.version, f.fichier_id, s.dispositif, d.libelle AS dispositif_libelle, d.programme,
-       s.beneficiaire, s.type, s.siren, s.departement, s.nom, s.commune, s.intitule, s.cout_ht, s.subvention, s.taux
+       s.beneficiaire, s.type, s.siren, s.departement, s.nom, s.commune, s.intitule, s.cout_ht, s.subvention, s.taux,
+       s.controle_commune, s.ligne_source
 FROM subventions_investissement s
 JOIN fichiers_subventions f ON f.rowid = s.lot
 JOIN dispositifs_subventions d ON d.dispositif = s.dispositif
@@ -341,11 +342,11 @@ VERSEMENTS_COLLECTIVITES = [("lot", "INTEGER"), ("collectivite", "TEXT"), ("post
 POSTES_VERSEMENTS = [("versement", "TEXT"), ("niveau", "TEXT"), ("grandeur", "TEXT")]
 # Les subventions d'investissement de l'État, d'après les listes de la DGCL : une ligne par projet, avec le numéro de sa
 # copie (`lot`, la ligne de fichiers_subventions), la dotation, le bénéficiaire (`beneficiaire` : le code Insee d'une
-# commune, sinon le numéro Siren ; vide si la source ne donne ni l'un ni l'autre), les champs de la source tels qu'elle
+# commune, sinon le numéro Siren ; vide si absent, en conflit ou ambigu), les champs de la source tels qu'elle
 # les donne, et les montants en euros (vides s'ils sont absents ou illisibles ; le taux, aussi s'il est infini).
 SUBVENTIONS = [("lot", "INTEGER"), ("dispositif", "TEXT"), ("beneficiaire", "TEXT"), ("type", "TEXT"), ("siren", "TEXT"),
                ("departement", "TEXT"), ("nom", "TEXT"), ("commune", "TEXT"), ("intitule", "TEXT"), ("cout_ht", "REAL"),
-               ("subvention", "REAL"), ("taux", "REAL")]
+               ("subvention", "REAL"), ("taux", "REAL"), ("controle_commune", "TEXT"), ("ligne_source", "INTEGER")]
 # Les comptes individuels de la DGFiP : une ligne par collectivité et par variable que retient
 # tables/variables_comptes_individuels.csv, une valeur absente n'ayant pas de ligne. Une ligne ne porte que le numéro de
 # sa copie (`lot`, la ligne de fichiers_comptes_individuels) et celui de sa variable (`variable`, la ligne de
@@ -458,23 +459,34 @@ def lignes_rei(lots, postes, postes_versements):
             for inscrit in lire("tables/fichiers_rei.csv")]
 
 
-def lot_subventions(fichier, lot):
+def lot_subventions(fichier, lot, fichier_communes):
     """Les projets d'une copie d'une liste de subventions ; `lot` est le numéro de ligne de la copie inscrite."""
     _, lignes = subventions.projets(fichier)
+    fiches = ofgl.collectivites(fichier_communes)[0] if fichier_communes else {}
+    par_insee = subventions.index_communes(fiches)
+
     def reel(texte):
         m = subventions.montant(texte)
         return None if m is None else float(m)
-    return [("subventions_investissement",
-             [[lot, l["dispositif"], l["cle"] or None, l["beneficiaire_type"] or None, l["beneficiaire_siren"] or None,
-               l["beneficiaire_dep"] or None, l["beneficiaire_nom"] or None, l["beneficiaire_code_insee"] or None,
-               l["intitule"] or None, reel(l["cout_ht"]), reel(l["subvention"]), reel(l["taux"])] for l in lignes])]
+
+    projets = []
+    for numero, l in enumerate(lignes, start=2):
+        etat, _, _ = subventions.verifier_beneficiaire(l, fiches, par_insee)
+        # Conserver les deux identifiants déclarés même si on ne peut pas choisir entre eux.
+        cle = None if etat in {"conflit", "ambigu"} else l["cle"] or None
+        projets.append([lot, l["dispositif"], cle, l["beneficiaire_type"] or None, l["beneficiaire_siren"] or None,
+                        l["beneficiaire_dep"] or None, l["beneficiaire_nom"] or None, l["beneficiaire_code_insee"] or None,
+                        l["intitule"] or None, reel(l["cout_ht"]), reel(l["subvention"]), reel(l["taux"]), etat, numero])
+    return [("subventions_investissement", projets)]
 
 
 def lignes_subventions(lots):
     """Les lectures (fonction, arguments) des listes de subventions, une par copie ; `lots` donne le numéro de ligne de
     chaque copie inscrite."""
     fichiers = {f["id"]: f for f in lire("tables/fichiers.csv")}
-    return [(lot_subventions, (fichiers[i["fichier_id"]], lots[i["fichier_id"]]))
+    communes = {exercice: fichiers[i["fichier_id"]] for (source, exercice), i in ofgl.listes_retenues().items()
+                if source == ofgl.COMMUNES}
+    return [(lot_subventions, (fichiers[i["fichier_id"]], lots[i["fichier_id"]], communes.get(i["exercice"])))
             for i in lire("tables/fichiers_subventions.csv")]
 
 

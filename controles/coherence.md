@@ -229,7 +229,9 @@ Pour chaque chiffre, la version la plus récente enregistrée chez sa source.
 
 ## 1. Sommes comptables
 
-Un total contre la somme de ses composantes, pour chaque source, périmètre, fonction et année : en montant, ou en % du PIB quand la source y donne aussi ses composantes. Les tableaux des lois d'approbation des comptes changent de lignes d'une année à l'autre, et une case vide y vaut « rien » : une composante qu'ils ne présentent pas une année y compte pour zéro.
+Un total contre la somme de ses composantes, pour chaque source, périmètre, fonction et année : en montant, ou en % du PIB quand la source y donne aussi ses composantes. Les lignes des tableaux des projets de loi d'approbation des comptes varient d'une année à l'autre. Le contrôle compte pour zéro une case vide ou une composante absente du tableau de l'année.
+
+Pour l'État et la sécurité sociale, le rapport compare les montants exécutés présentés au Parlement, y compris dans les projets de loi rejetés. Les [fiches des sources](../base/tables/sources.csv) précisent l'état de la procédure à la date de l'archivage.
 
 38121 sommes vérifiées avec toutes leurs composantes : 37994 justes, 127 en écart.
 
@@ -394,7 +396,7 @@ Pour une même grandeur, l'ensemble des fonctions contre la somme des divisions 
 
 ## 3. Additivité des sous-secteurs
 
-Le solde d'un ensemble, ses prélèvements obligatoires, ou sa dépense consolidée au niveau de l'ensemble des administrations publiques (tableau 3.307 de l'Insee), contre la somme de ceux de ses parties ; de même sa dette au sens de Maastricht, ses instruments et sa dette nette, celles d'un sous-secteur étant sa contribution à la dette consolidée de l'ensemble (tableaux 3.101 à 3.104 et dette trimestrielle), et chaque montant de ses comptes complets, qui ne sont pas consolidés (tableaux 7.301 à 7.306) ; pour la sécurité sociale, le résultat du régime général et celui des régimes de base, Fonds de solidarité vieillesse compris, contre la somme des leurs et de celui du FSV, et chaque poste de la situation patrimoniale (annexe A des lois de financement) contre la somme de ses lignes par entité ; pour les collectivités locales, dont la source ne consolide pas les montants entre niveaux, chaque montant d'un niveau contre la somme de ceux des niveaux qui le composent, et celui des groupements à fiscalité propre contre la somme de leurs types (annexes 2A et 2B des rapports de l'OFGL, budgets principaux et budgets annexes), le nombre de budgets de l'ensemble des collectivités contre la somme de ceux de ses niveaux, chaque total des publications de la DGCL contre la somme de ses départements ou de ses régions ; pour les décomptes d'organismes et de collectivités, chaque catégorie contre la somme de ses sous-catégories (organismes divers d'administration locale de l'Insee, collectivités et groupements de la DGCL).
+Le solde d'un ensemble, ses prélèvements obligatoires, ou sa dépense consolidée au niveau de l'ensemble des administrations publiques (tableau 3.307 de l'Insee), contre la somme de ceux de ses parties ; de même sa dette au sens de Maastricht, ses instruments et sa dette nette, celles d'un sous-secteur étant sa contribution à la dette consolidée de l'ensemble (tableaux 3.101 à 3.104 et dette trimestrielle), et chaque montant de ses comptes complets, qui ne sont pas consolidés (tableaux 7.301 à 7.306) ; pour la sécurité sociale, le résultat du régime général et celui des régimes de base, Fonds de solidarité vieillesse compris, contre la somme des leurs et de celui du FSV, et chaque poste de la situation patrimoniale en annexe des textes soumis au Parlement contre la somme de ses lignes par entité ; pour les collectivités locales, dont la source ne consolide pas les montants entre niveaux, chaque montant d'un niveau contre la somme de ceux des niveaux qui le composent, et celui des groupements à fiscalité propre contre la somme de leurs types (annexes 2A et 2B des rapports de l'OFGL, budgets principaux et budgets annexes), le nombre de budgets de l'ensemble des collectivités contre la somme de ceux de ses niveaux, chaque total des publications de la DGCL contre la somme de ses départements ou de ses régions ; pour les décomptes d'organismes et de collectivités, chaque catégorie contre la somme de ses sous-catégories (organismes divers d'administration locale de l'Insee, collectivités et groupements de la DGCL).
 
 23566 additions vérifiées : 23476 justes, 90 en écart.
 
@@ -454,8 +456,8 @@ Des tableaux différents présentent autrement les mêmes grandeurs. Chaque pass
 | Solde du budget général à fin décembre (situation mensuelle : recettes moins dépenses) contre tableau 3.107 | 17 années entre 2009 et 2025 | 2016 | 2016 | +101,0 M€ en 2016 |
 | Solde des comptes spéciaux à fin décembre (situation mensuelle) contre tableau 3.107 | 17 années entre 2009 et 2025 | 2017 | 2017 | +64,0 M€ en 2017 |
 | Déficit à financer du tableau de financement contre résultat budgétaire de l'État, de signe opposé, dans le projet de loi d'approbation des comptes | 12 années entre 2014 et 2025 | 2014 | 2014 | −11 955,0 M€ en 2014 |
-| Résultat comptable du régime général, Fonds de solidarité vieillesse compris (tableau 3.108), contre soldes du régime général et du FSV approuvés par la loi de financement de la sécurité sociale | 13 années entre 2009 et 2021 | 2021 | 2021 | +4 800,0 M€ en 2021 |
-| Dette amortie par la CADES, qu'approuve la loi de financement de la sécurité sociale, contre son résultat de l'exercice dans la situation patrimoniale (annexe A) | 16 années entre 2010 et 2025 | aucune | aucune | aucun |
+| Résultat comptable du régime général, Fonds de solidarité vieillesse compris (tableau 3.108), contre soldes du régime général et du FSV dans les tableaux d'équilibre présentés au Parlement | 13 années entre 2009 et 2021 | 2021 | 2021 | +4 800,0 M€ en 2021 |
+| Dette amortie par la CADES selon les comptes de la sécurité sociale présentés au Parlement, contre son résultat de l'exercice dans la situation patrimoniale en annexe | 16 années entre 2010 et 2025 | aucune | aucune | aucun |
 | Déficit de l'État au sens de Maastricht contre résultat d'exécution des lois de finances plus corrections (1), (2) et (3), dans le tableau 3.107 | 17 années entre 2009 et 2025 | aucune | aucune | aucun |
 | Déficit des administrations publiques du tableau 3.105 contre leur capacité de financement au sens de Maastricht (tableau 3.106), de signe opposé | 17 années entre 2009 et 2025 | aucune | aucune | aucun |
 | Variation de la dette au sens de Maastricht (tableau 3.105) contre l'écart entre la dette de fin d'année et celle de l'année précédente (tableau 3.101) | 17 années entre 2009 et 2025 | 2011, 2014 et 2015 | 2011, 2014 et 2015 | +633,7 M€ en 2014 |
@@ -2520,7 +2522,7 @@ Subventions accordées chaque année, en millions d'euros :
 | 2024 | 1 014,7 | 150,0 | 200,0 | — | 503,7 | — | — | 1 868,3 | 22 114 | 15 952 |
 | 2025 | 999,8 | 150,0 | 157,0 | — | 419,2 | — | — | 1 726,0 | 20 281 | 15 278 |
 
-Les dotations : DETR, dotation d'équipement des territoires ruraux ; DPV, dotation politique de la ville ; DSID, dotation de soutien à l'investissement des départements ; DSID RT, dotation de soutien à l'investissement des départements, rénovation thermique ; DSIL, dotation de soutien à l'investissement local ; DSIL Exceptionnelle, dotation de soutien à l'investissement local, part exceptionnelle ; DSIL RT, dotation de soutien à l'investissement local, rénovation thermique. Un bénéficiaire est désigné par le code Insee d'une commune, sinon par son numéro Siren.
+Les dotations : DETR, dotation d'équipement des territoires ruraux ; DPV, dotation politique de la ville ; DSID, dotation de soutien à l'investissement des départements ; DSID RT, dotation de soutien à l'investissement des départements, rénovation thermique ; DSIL, dotation de soutien à l'investissement local ; DSIL Exceptionnelle, dotation de soutien à l'investissement local, part exceptionnelle ; DSIL RT, dotation de soutien à l'investissement local, rénovation thermique. La colonne « Bénéficiaires » compte les codes distincts déclarés avant contrôle, en retenant le code Insee d'une commune, à défaut le numéro Siren.
 
 Ce que la source donne mal, que l'import compte sans le corriger : un bénéficiaire qu'aucun code ne désigne, une subvention ou un coût absent ou illisible (le projet compte alors pour zéro dans les totaux s'il n'a pas de subvention lisible), une subvention qui dépasse le coût du projet.
 
@@ -2534,6 +2536,25 @@ Ce que la source donne mal, que l'import compte sans le corriger : un bénéfici
 | 2023 | 2024-06-25 | 24 012 | 290 | 0 | 18 |
 | 2024 | 2025-07-21 | 22 114 | 300 | 3 | 12 |
 | 2025 | 2026-07-24 | 20 281 | 262 | 0 | 0 |
+
+#### Vérification des communes bénéficiaires
+
+Pour chaque projet de type « commune », on recherche le code Insee et le numéro Siren dans la liste des communes de l'OFGL du même exercice. Il y a conflit si les deux codes désignent chacun une commune différente sans ambiguïté. Les autres types de bénéficiaires sont hors de ce contrôle.
+
+| Exercice | Projets communaux | Codes concordants | Incomplets | Inconnus | Ambigus | Sans liste OFGL | Conflits | Engagements en conflit (€) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2018 | 19 535 | 18 961 | 367 | 207 | 0 | 0 | 0 | 0,00 |
+| 2019 | 23 117 | 22 889 | 210 | 18 | 0 | 0 | 0 | 0,00 |
+| 2020 | 24 024 | 23 855 | 154 | 15 | 0 | 0 | 0 | 0,00 |
+| 2021 | 32 628 | 32 279 | 334 | 15 | 0 | 0 | 0 | 0,00 |
+| 2022 | 25 139 | 24 860 | 272 | 7 | 0 | 0 | 0 | 0,00 |
+| 2023 | 21 010 | 20 878 | 132 | 0 | 0 | 0 | 0 | 0,00 |
+| 2024 | 19 392 | 19 309 | 83 | 0 | 0 | 0 | 0 | 0,00 |
+| 2025 | 17 801 | 17 320 | 225 | 144 | 0 | 0 | 112 | 6 278 357,00 |
+
+Une paire incomplète comporte un code absent ou mal formé. Un code inconnu est absent de la liste et un code ambigu y correspond à plusieurs communes. Les montants lisibles restent tous dans les totaux. En cas de conflit ou d'ambiguïté, la base conserve les deux codes et laisse la clé `beneficiaire` vide. Seul l'état `concordant` confirme la correspondance des deux codes.
+
+Le [détail des conflits](subventions_conflits.csv) permet de retrouver chaque projet dans la copie de la DGCL. Le numéro de ligne compte les enregistrements CSV à partir de 1 pour l'en-tête. Ces écarts portent sur l'identité du bénéficiaire et ne prouvent aucune perte d'argent.
 
 Les bénéficiaires de 2025, selon leur type dans la source :
 
@@ -2555,11 +2576,11 @@ Le secteur des administrations publiques, unité par unité, d'après les listes
 
 | Sous-secteur | Unités selon les décomptes officiels | Unités dont la base a les comptes, une à une | Sources de la base sur le sous-secteur ou ses parties |
 |---|---|---|---|
-| État (S13111) | l'État | l'État, d'après son budget voté (lois de finances initiales), son budget exécuté et ses comptes annuels (lois de règlement et de résultats) | an : 29 sources (ta12-0525 … ta17-0227) ; budget : depenses-fiscales-plf2019, depenses-fiscales-plf2020, depenses-fiscales-plf2021, depenses-fiscales-plf2022, depenses-fiscales-plf2023, depenses-fiscales-plf2024, depenses-fiscales-plf2025, depenses-fiscales-plf2026, depenses-fiscales-plf2027, emplois-plr2018, emplois-plr2019, emplois-plr2020 ; ccomptes : 18 sources (certification-2016 … rbde-2025) ; dgafp : raefp-2007-2008, raefp-2010-2011, raefp-2012, raefp-2017, raefp-2018, raefp-2022, raefp-2023, raefp-2024, raefp-2025, raefp-2026 ; insee : bdm-comptes-etat, bdm-dette-trim-apu, t3101 à t3104, t3106, t3107, t3203, t3215, t3216, t3303, t3307, t7303 ; senat : 49 sources (pjl06-389 … tas25-024) |
+| État (S13111) | l'État | l'État, d'après son budget voté (lois de finances initiales), son budget exécuté et ses comptes annuels (projets de loi de règlement ou d'approbation des comptes) | an : 29 sources (ta12-0525 … ta17-0227) ; budget : depenses-fiscales-plf2019, depenses-fiscales-plf2020, depenses-fiscales-plf2021, depenses-fiscales-plf2022, depenses-fiscales-plf2023, depenses-fiscales-plf2024, depenses-fiscales-plf2025, depenses-fiscales-plf2026, depenses-fiscales-plf2027, emplois-plr2018, emplois-plr2019, emplois-plr2020 ; ccomptes : 18 sources (certification-2016 … rbde-2025) ; dgafp : raefp-2007-2008, raefp-2010-2011, raefp-2012, raefp-2017, raefp-2018, raefp-2022, raefp-2023, raefp-2024, raefp-2025, raefp-2026 ; insee : bdm-comptes-etat, bdm-dette-trim-apu, t3101 à t3104, t3106, t3107, t3203, t3215, t3216, t3303, t3307, t7303 ; senat : 49 sources (pjl06-389 … tas25-024) |
 | Organismes divers d'administration centrale (S13112) | 701 (liste des ODAC, 2024) | aucun pour 2024 ; 237 opérateurs de l'État ou catégories d'opérateurs, la plupart des ODAC, en 2010 et en 2018, d'après les annexes budgétaires | budget : operateurs-plf2012, operateurs-plf2019 ; insee : bdm-dette-trim-apu, t3101 à t3104, t3106, t3204, t3215, t3216, t3304, t3307, t7304 |
 | Collectivités locales (S13131) | 44 932 au 1er janvier (DGCL) | 44 951 (jeux de l'OFGL, exercice 2024) | dgcl : finances-departements, finances-regions ; insee : t3206 à t3210, t3217 ; ofgl : annexe-2a, annexe-2b, annexe-2c, annexe-2d |
 | Organismes divers d'administration locale (S13132) | 22 697 (liste des ODAL) | 12 704 : SDIS, centres d'action sociale, établissements publics locaux (jeux de l'OFGL, exercice 2024) | insee : t3211 |
-| Administrations de sécurité sociale (S1314) | pas de liste dans la documentation des comptes nationaux de l'Insee | aucune ; leurs ensembles d'après les lois de financement : régime général, régimes obligatoires de base, FSV, CADES, FRR | eurostat : gov_10a_main ; insee : bdm-dette-trim-apu, t3101 à t3104, t3106, t3108, t3212 à t3216, t3306, t3307, t7306 ; secu : 21 sources (placss2023-annexe2 … plfss2027-annexe4) ; senat : 22 sources (pjl06-051 … tas22-018) |
+| Administrations de sécurité sociale (S1314) | pas de liste dans la documentation des comptes nationaux de l'Insee | aucune unité individuelle. Les tableaux présentés au Parlement couvrent le régime général, les régimes obligatoires de base, le FSV, la CADES et le FRR | eurostat : gov_10a_main ; insee : bdm-dette-trim-apu, t3101 à t3104, t3106, t3108, t3212 à t3216, t3306, t3307, t7306 ; secu : 21 sources (placss2023-annexe2 … plfss2027-annexe4) ; senat : 22 sources (pjl06-051 … tas22-018) |
 
 ### Collectivités territoriales et groupements
 
@@ -2806,7 +2827,7 @@ Engagements hors bilan de l'État, en milliards d'euros, au signe de leur prése
 | S806_Engagements reçus | 15,6 | 16,7 | 21,3 | 24,5 | 27,2 | 58,2 | 70,1 | 53,2 | 45,4 | 45,8 |
 | S899_Contrepartie des engagements | 874,2 | 922,7 | 1 472,0 | 1 605,7 | 1 880,5 | 1 943,6 | 1 660,6 | 1 903,3 | 1 770,9 | 1 671,5 |
 
-Le bilan et le compte de résultat que donne chaque balance, par les indicateurs de synthèse que la DGFiP rattache aux lignes des états financiers (tables/indicateurs_balances_etat.csv), contre ceux de la loi d'approbation des comptes de l'exercice, ligne par ligne et total par total, en millions d'euros. Une ligne de la loi est exacte au demi-million près ; la situation nette que donne la balance est l'actif moins le passif. 1 269 lignes comparées, 1 108 égales à l'arrondi près.
+Le bilan et le compte de résultat que donne chaque balance, par les indicateurs de synthèse que la DGFiP rattache aux lignes des états financiers (tables/indicateurs_balances_etat.csv), contre ceux du projet de loi d'approbation des comptes de l'exercice, ligne par ligne et total par total, en millions d'euros. Le projet arrondit les montants au million près. La situation nette que donne la balance est l'actif moins le passif. 1 269 lignes comparées, 1 108 égales à l'arrondi près.
 
 | Exercice | Lignes comparées | Égales | Autres |
 |---|---|---|---|
@@ -2821,9 +2842,9 @@ Le bilan et le compte de résultat que donne chaque balance, par les indicateurs
 | 2024 | 129 | 120 | 9 |
 | 2025 | 124 | 117 | 7 |
 
-Lignes qui diffèrent, et ce qui l'explique quand le calcul le montre : le report des exercices antérieurs de la loi qui comprend le solde des opérations de l'exercice (le bilan y est présenté après son affectation) ; un reclassement entre les lignes d'un même total, que la loi donne alors égal à celui de la balance ; une compensation de créances et de dettes, quand l'actif et le passif de la loi sont moindres d'un même montant, la situation nette restant juste ; une ligne que la balance ne distingue pas. Le montant brut d'un actif n'est pas répété quand sa ligne nette porte le même écart.
+Le tableau explique les écarts quand le calcul le permet. Le projet peut inclure dans le report des exercices antérieurs le solde des opérations de l'exercice après affectation. Un reclassement entre les lignes d'un même total laisse ce total inchangé. Une compensation de créances et de dettes réduit l'actif et le passif d'un même montant sans modifier la situation nette. Enfin, la balance ne distingue pas toujours la ligne du projet. Le montant brut d'un actif n'est pas répété quand sa ligne nette porte le même écart.
 
-| Exercice | Ligne | Loi | Balance | Écart (loi − balance) | Explication |
+| Exercice | Ligne | Projet de loi | Balance | Écart (projet − balance) | Explication |
 |---|---|---|---|---|---|
 | 2016 | AUTRES_CREANCES | 17 087 | 17 084,9 | +2,1 | reclassement entre les composantes de CREANCES, total juste |
 | 2016 | AUTRES_DETTES_NON_FINANCIERES | 121 646 | 121 972,7 | −326,7 | reclassement entre les composantes de DETTES_NON_FINANCIERES, total juste |
@@ -2834,7 +2855,7 @@ Lignes qui diffèrent, et ce qui l'explique quand le calcul le montre : le repor
 | 2016 | ENGAGEMENTS_HORS_BILAN_DONNES | 5 620 | — | — | la balance ne distingue pas cette ligne |
 | 2016 | ENGAGEMENTS_HORS_BILAN_RECUS | 7 306 | — | — | la balance ne distingue pas cette ligne |
 | 2016 | FONDS_BANCAIRES_CAISSE | 12 162 | 12 213,9 | −51,9 | reclassement entre les composantes de TRESORERIE_ACTIF, total juste |
-| 2016 | REPORT_EXERCICES_ANTERIEURS | −1 549 863 | −1 474 260,7 | −75 602,3 | la loi y ajoute le solde des opérations de l'exercice |
+| 2016 | REPORT_EXERCICES_ANTERIEURS | −1 549 863 | −1 474 260,7 | −75 602,3 | le projet y ajoute le solde des opérations de l'exercice |
 | 2016 | RESSOURCE_PROPRE_UE_RNB | −15 722 | — | — | la balance ne distingue pas cette ligne |
 | 2016 | RESSOURCE_PROPRE_UE_TVA | −4 720 | — | — | la balance ne distingue pas cette ligne |
 | 2016 | TRANSFERTS_AUTRES_COLLECTIVITES | 25 370 | 25 372,7 | −2,7 | reclassement entre les composantes de CHARGES_INTERVENTION, total juste |
@@ -2849,7 +2870,7 @@ Lignes qui diffèrent, et ce qui l'explique quand le calcul le montre : le repor
 | 2017 | ENGAGEMENTS_HORS_BILAN_DONNES | 5 720 | — | — | la balance ne distingue pas cette ligne |
 | 2017 | ENGAGEMENTS_HORS_BILAN_RECUS | 7 044 | — | — | la balance ne distingue pas cette ligne |
 | 2017 | FONDS_BANCAIRES_CAISSE | 20 763 | 21 242,8 | −479,8 | reclassement entre les composantes de TRESORERIE_ACTIF, total juste |
-| 2017 | REPORT_EXERCICES_ANTERIEURS | −1 611 274 | −1 550 315,9 | −60 958,1 | la loi y ajoute le solde des opérations de l'exercice |
+| 2017 | REPORT_EXERCICES_ANTERIEURS | −1 611 274 | −1 550 315,9 | −60 958,1 | le projet y ajoute le solde des opérations de l'exercice |
 | 2017 | RESSOURCE_PROPRE_UE_RNB | −11 953 | — | — | la balance ne distingue pas cette ligne |
 | 2017 | RESSOURCE_PROPRE_UE_TVA | −4 422 | — | — | la balance ne distingue pas cette ligne |
 | 2017 | TRANSFERTS_AUTRES_COLLECTIVITES | 24 305 | 24 307,5 | −2,5 | reclassement entre les composantes de CHARGES_INTERVENTION, total juste |
@@ -2864,7 +2885,7 @@ Lignes qui diffèrent, et ce qui l'explique quand le calcul le montre : le repor
 | 2018 | ENGAGEMENTS_HORS_BILAN_DONNES | 5 762 | — | — | la balance ne distingue pas cette ligne |
 | 2018 | ENGAGEMENTS_HORS_BILAN_RECUS | 4 144 | — | — | la balance ne distingue pas cette ligne |
 | 2018 | FONDS_BANCAIRES_CAISSE | 31 464 | 32 514,3 | −1 050,3 | reclassement entre les composantes de TRESORERIE_ACTIF, total juste |
-| 2018 | REPORT_EXERCICES_ANTERIEURS | −1 663 382 | −1 611 508,6 | −51 873,4 | la loi y ajoute le solde des opérations de l'exercice |
+| 2018 | REPORT_EXERCICES_ANTERIEURS | −1 663 382 | −1 611 508,6 | −51 873,4 | le projet y ajoute le solde des opérations de l'exercice |
 | 2018 | RESSOURCE_PROPRE_UE_RNB | −16 124 | — | — | la balance ne distingue pas cette ligne |
 | 2018 | RESSOURCE_PROPRE_UE_TVA | −4 518 | — | — | la balance ne distingue pas cette ligne |
 | 2018 | TRANSFERTS_AUTRES_COLLECTIVITES | 23 033 | 23 037,2 | −4,2 | reclassement entre les composantes de CHARGES_INTERVENTION, total juste |
@@ -2877,7 +2898,7 @@ Lignes qui diffèrent, et ce qui l'explique quand le calcul le montre : le repor
 | 2019 | DETTES_INTERVENTION | 9 528 | 8 787,4 | +740,6 | reclassement entre les composantes de DETTES_NON_FINANCIERES, total juste |
 | 2019 | ENGAGEMENTS_HORS_BILAN_DONNES | 4 131 | — | — | la balance ne distingue pas cette ligne |
 | 2019 | ENGAGEMENTS_HORS_BILAN_RECUS | 4 135 | — | — | la balance ne distingue pas cette ligne |
-| 2019 | REPORT_EXERCICES_ANTERIEURS | −1 748 246 | −1 663 608,1 | −84 637,9 | la loi y ajoute le solde des opérations de l'exercice |
+| 2019 | REPORT_EXERCICES_ANTERIEURS | −1 748 246 | −1 663 608,1 | −84 637,9 | le projet y ajoute le solde des opérations de l'exercice |
 | 2019 | RESSOURCE_PROPRE_UE_RNB | −16 373 | — | — | la balance ne distingue pas cette ligne |
 | 2019 | RESSOURCE_PROPRE_UE_TVA | −4 649 | — | — | la balance ne distingue pas cette ligne |
 | 2019 | TRANSFERTS_AUTRES_COLLECTIVITES | 23 905 | 23 909,6 | −4,6 | reclassement entre les composantes de CHARGES_INTERVENTION, total juste |
@@ -2888,56 +2909,56 @@ Lignes qui diffèrent, et ce qui l'explique quand le calcul le montre : le repor
 | 2020 | DETTES_INTERVENTION | 15 086 | 14 071,6 | +1 014,4 | reclassement entre les composantes de DETTES_NON_FINANCIERES, total juste |
 | 2020 | ENGAGEMENTS_HORS_BILAN_DONNES | 3 878 | — | — | la balance ne distingue pas cette ligne |
 | 2020 | ENGAGEMENTS_HORS_BILAN_RECUS | 4 195 | — | — | la balance ne distingue pas cette ligne |
-| 2020 | REPORT_EXERCICES_ANTERIEURS | −1 913 987 | −1 748 385,9 | −165 601,1 | la loi y ajoute le solde des opérations de l'exercice |
+| 2020 | REPORT_EXERCICES_ANTERIEURS | −1 913 987 | −1 748 385,9 | −165 601,1 | le projet y ajoute le solde des opérations de l'exercice |
 | 2020 | RESSOURCE_PROPRE_UE_RNB | −18 893 | — | — | la balance ne distingue pas cette ligne |
 | 2020 | RESSOURCE_PROPRE_UE_TVA | −4 796 | — | — | la balance ne distingue pas cette ligne |
 | 2020 | TRANSFERTS_AUTRES_COLLECTIVITES | 25 165 | 25 263,4 | −98,4 | reclassement entre les composantes de CHARGES_INTERVENTION, total juste |
 | 2020 | TRANSFERTS_ENTREPRISES | 57 765 | 57 666,0 | +99,0 | reclassement entre les composantes de CHARGES_INTERVENTION, total juste |
-| 2021 | ACTIF | 1 223 749 | 1 223 791,2 | −42,2 | compensation de créances et de dettes : la loi a l'actif et le passif moindres de 42,2 M€ |
-| 2021 | ACTIF_CIRCULANT | 146 781 | 146 822,3 | −41,3 | compensation de créances et de dettes : la loi a l'actif et le passif moindres de 42,2 M€ |
-| 2021 | AUTRES_CREANCES | 28 281 | 28 323,1 | −42,1 | compensation de créances et de dettes : la loi a l'actif et le passif moindres de 42,2 M€ |
+| 2021 | ACTIF | 1 223 749 | 1 223 791,2 | −42,2 | la compensation de créances et de dettes réduit l'actif et le passif du projet de 42,2 M€ |
+| 2021 | ACTIF_CIRCULANT | 146 781 | 146 822,3 | −41,3 | la compensation de créances et de dettes réduit l'actif et le passif du projet de 42,2 M€ |
+| 2021 | AUTRES_CREANCES | 28 281 | 28 323,1 | −42,1 | la compensation de créances et de dettes réduit l'actif et le passif du projet de 42,2 M€ |
 | 2021 | AUTRES_DETTES_NON_FINANCIERES | 151 291 | 152 314,5 | −1 023,5 | reclassement entre les composantes de DETTES_NON_FINANCIERES, qui porte la compensation |
-| 2021 | CREANCES | 107 872 | 107 914,0 | −42,0 | compensation de créances et de dettes : la loi a l'actif et le passif moindres de 42,2 M€ |
+| 2021 | CREANCES | 107 872 | 107 914,0 | −42,0 | la compensation de créances et de dettes réduit l'actif et le passif du projet de 42,2 M€ |
 | 2021 | CREANCES_CLIENTS | 2 560 | 2 563,7 | −3,7 | reclassement entre les composantes de CREANCES, qui porte la compensation |
 | 2021 | CREANCES_REDEVABLES | 77 031 | 77 030,3 | +0,7 | reclassement entre les composantes de CREANCES, qui porte la compensation |
 | 2021 | DETTES_FONCTIONNEMENT | 7 352 | 7 345,6 | +6,4 | reclassement entre les composantes de DETTES_NON_FINANCIERES, qui porte la compensation |
 | 2021 | DETTES_INTERVENTION | 12 854 | 11 869,0 | +985,0 | reclassement entre les composantes de DETTES_NON_FINANCIERES, qui porte la compensation |
-| 2021 | DETTES_NON_FINANCIERES | 297 656 | 297 697,7 | −41,7 | compensation de créances et de dettes : la loi a l'actif et le passif moindres de 42,2 M€ |
+| 2021 | DETTES_NON_FINANCIERES | 297 656 | 297 697,7 | −41,7 | la compensation de créances et de dettes réduit l'actif et le passif du projet de 42,2 M€ |
 | 2021 | ENGAGEMENTS_HORS_BILAN_DONNES | 3 904 | — | — | la balance ne distingue pas cette ligne |
 | 2021 | ENGAGEMENTS_HORS_BILAN_RECUS | 9 517 | — | — | la balance ne distingue pas cette ligne |
-| 2021 | PASSIF | 2 881 375 | 2 881 417,1 | −42,1 | compensation de créances et de dettes : la loi a l'actif et le passif moindres de 42,2 M€ |
-| 2021 | REPORT_EXERCICES_ANTERIEURS | −2 058 376 | −1 916 287,9 | −142 088,1 | la loi y ajoute le solde des opérations de l'exercice |
+| 2021 | PASSIF | 2 881 375 | 2 881 417,1 | −42,1 | la compensation de créances et de dettes réduit l'actif et le passif du projet de 42,2 M€ |
+| 2021 | REPORT_EXERCICES_ANTERIEURS | −2 058 376 | −1 916 287,9 | −142 088,1 | le projet y ajoute le solde des opérations de l'exercice |
 | 2021 | TRANSFERTS_AUTRES_COLLECTIVITES | 28 109 | 28 533,6 | −424,6 | reclassement entre les composantes de CHARGES_INTERVENTION, total juste |
 | 2021 | TRANSFERTS_ENTREPRISES | 68 787 | 68 362,5 | +424,5 | reclassement entre les composantes de CHARGES_INTERVENTION, total juste |
-| 2022 | ACTIF | 1 284 166 | 1 284 187,0 | −21,0 | compensation de créances et de dettes : la loi a l'actif et le passif moindres de 21,0 M€ |
-| 2022 | ACTIF_CIRCULANT | 171 233 | 171 253,4 | −20,4 | compensation de créances et de dettes : la loi a l'actif et le passif moindres de 21,0 M€ |
-| 2022 | AUTRES_CREANCES | 35 203 | 35 223,9 | −20,9 | compensation de créances et de dettes : la loi a l'actif et le passif moindres de 21,0 M€ |
+| 2022 | ACTIF | 1 284 166 | 1 284 187,0 | −21,0 | la compensation de créances et de dettes réduit l'actif et le passif du projet de 21,0 M€ |
+| 2022 | ACTIF_CIRCULANT | 171 233 | 171 253,4 | −20,4 | la compensation de créances et de dettes réduit l'actif et le passif du projet de 21,0 M€ |
+| 2022 | AUTRES_CREANCES | 35 203 | 35 223,9 | −20,9 | la compensation de créances et de dettes réduit l'actif et le passif du projet de 21,0 M€ |
 | 2022 | AUTRES_DETTES_NON_FINANCIERES | 159 066 | 160 048,4 | −982,4 | reclassement entre les composantes de DETTES_NON_FINANCIERES, qui porte la compensation |
-| 2022 | CREANCES | 114 757 | 114 777,2 | −20,2 | compensation de créances et de dettes : la loi a l'actif et le passif moindres de 21,0 M€ |
+| 2022 | CREANCES | 114 757 | 114 777,2 | −20,2 | la compensation de créances et de dettes réduit l'actif et le passif du projet de 21,0 M€ |
 | 2022 | CREANCES_CLIENTS | 2 894 | 2 893,1 | +0,9 | reclassement entre les composantes de CREANCES, qui porte la compensation |
 | 2022 | CREANCES_REDEVABLES | 76 659 | 76 664,6 | −5,6 | reclassement entre les composantes de CREANCES, qui porte la compensation |
 | 2022 | DETTES_FONCTIONNEMENT | 8 246 | 8 240,1 | +5,9 | reclassement entre les composantes de DETTES_NON_FINANCIERES, qui porte la compensation |
 | 2022 | DETTES_INTERVENTION | 10 974 | 10 005,7 | +968,3 | reclassement entre les composantes de DETTES_NON_FINANCIERES, qui porte la compensation |
-| 2022 | DETTES_NON_FINANCIERES | 298 304 | 298 324,6 | −20,6 | compensation de créances et de dettes : la loi a l'actif et le passif moindres de 21,0 M€ |
+| 2022 | DETTES_NON_FINANCIERES | 298 304 | 298 324,6 | −20,6 | la compensation de créances et de dettes réduit l'actif et le passif du projet de 21,0 M€ |
 | 2022 | ENGAGEMENTS_HORS_BILAN_DONNES | 3 689 | — | — | la balance ne distingue pas cette ligne |
 | 2022 | ENGAGEMENTS_HORS_BILAN_RECUS | 9 556 | — | — | la balance ne distingue pas cette ligne |
-| 2022 | PASSIF | 3 042 097 | 3 042 118,2 | −21,2 | compensation de créances et de dettes : la loi a l'actif et le passif moindres de 21,0 M€ |
-| 2022 | REPORT_EXERCICES_ANTERIEURS | −2 076 536 | −1 916 508,9 | −160 027,1 | la loi y ajoute le solde des opérations de l'exercice |
+| 2022 | PASSIF | 3 042 097 | 3 042 118,2 | −21,2 | la compensation de créances et de dettes réduit l'actif et le passif du projet de 21,0 M€ |
+| 2022 | REPORT_EXERCICES_ANTERIEURS | −2 076 536 | −1 916 508,9 | −160 027,1 | le projet y ajoute le solde des opérations de l'exercice |
 | 2022 | TRANSFERTS_AUTRES_COLLECTIVITES | 30 969 | 31 183,8 | −214,8 | reclassement entre les composantes de CHARGES_INTERVENTION, total juste |
 | 2022 | TRANSFERTS_ENTREPRISES | 39 547 | 39 332,2 | +214,8 | reclassement entre les composantes de CHARGES_INTERVENTION, total juste |
-| 2023 | ACTIF | 1 294 468 | 1 294 478,2 | −10,2 | compensation de créances et de dettes : la loi a l'actif et le passif moindres de 10,2 M€ |
-| 2023 | ACTIF_CIRCULANT | 204 259 | 204 269,3 | −10,3 | compensation de créances et de dettes : la loi a l'actif et le passif moindres de 10,2 M€ |
-| 2023 | AUTRES_CREANCES | 25 912 | 25 922,1 | −10,1 | compensation de créances et de dettes : la loi a l'actif et le passif moindres de 10,2 M€ |
+| 2023 | ACTIF | 1 294 468 | 1 294 478,2 | −10,2 | la compensation de créances et de dettes réduit l'actif et le passif du projet de 10,2 M€ |
+| 2023 | ACTIF_CIRCULANT | 204 259 | 204 269,3 | −10,3 | la compensation de créances et de dettes réduit l'actif et le passif du projet de 10,2 M€ |
+| 2023 | AUTRES_CREANCES | 25 912 | 25 922,1 | −10,1 | la compensation de créances et de dettes réduit l'actif et le passif du projet de 10,2 M€ |
 | 2023 | AUTRES_DETTES_NON_FINANCIERES | 153 185 | 154 196,1 | −1 011,1 | reclassement entre les composantes de DETTES_NON_FINANCIERES, qui porte la compensation |
-| 2023 | CREANCES | 113 344 | 113 354,5 | −10,5 | compensation de créances et de dettes : la loi a l'actif et le passif moindres de 10,2 M€ |
+| 2023 | CREANCES | 113 344 | 113 354,5 | −10,5 | la compensation de créances et de dettes réduit l'actif et le passif du projet de 10,2 M€ |
 | 2023 | CREANCES_CLIENTS | 8 533 | 8 533,8 | −0,8 | reclassement entre les composantes de CREANCES, qui porte la compensation |
 | 2023 | DETTES_FONCTIONNEMENT | 10 218 | 10 213,3 | +4,7 | reclassement entre les composantes de DETTES_NON_FINANCIERES, qui porte la compensation |
 | 2023 | DETTES_INTERVENTION | 10 961 | 9 955,9 | +1 005,1 | reclassement entre les composantes de DETTES_NON_FINANCIERES, qui porte la compensation |
-| 2023 | DETTES_NON_FINANCIERES | 283 189 | 283 199,8 | −10,8 | compensation de créances et de dettes : la loi a l'actif et le passif moindres de 10,2 M€ |
+| 2023 | DETTES_NON_FINANCIERES | 283 189 | 283 199,8 | −10,8 | la compensation de créances et de dettes réduit l'actif et le passif du projet de 10,2 M€ |
 | 2023 | ENGAGEMENTS_HORS_BILAN_DONNES | 6 636 | — | — | la balance ne distingue pas cette ligne |
 | 2023 | ENGAGEMENTS_HORS_BILAN_RECUS | 10 783 | — | — | la balance ne distingue pas cette ligne |
-| 2023 | PASSIF | 3 169 568 | 3 169 578,1 | −10,1 | compensation de créances et de dettes : la loi a l'actif et le passif moindres de 10,2 M€ |
-| 2023 | REPORT_EXERCICES_ANTERIEURS | −2 041 365 | −1 916 435,1 | −124 929,9 | la loi y ajoute le solde des opérations de l'exercice |
+| 2023 | PASSIF | 3 169 568 | 3 169 578,1 | −10,1 | la compensation de créances et de dettes réduit l'actif et le passif du projet de 10,2 M€ |
+| 2023 | REPORT_EXERCICES_ANTERIEURS | −2 041 365 | −1 916 435,1 | −124 929,9 | le projet y ajoute le solde des opérations de l'exercice |
 | 2024 | AUTRES_DETTES_NON_FINANCIERES | 150 648 | 151 536,6 | −888,6 | reclassement entre les composantes de DETTES_NON_FINANCIERES, total juste |
 | 2024 | CREANCES_CLIENTS | 2 642 | 2 640,0 | +2,0 | reclassement entre les composantes de CREANCES, total juste |
 | 2024 | CREANCES_REDEVABLES | 81 308 | 81 309,0 | −1,0 | reclassement entre les composantes de CREANCES, total juste |
@@ -2945,14 +2966,14 @@ Lignes qui diffèrent, et ce qui l'explique quand le calcul le montre : le repor
 | 2024 | DETTES_INTERVENTION | 11 122 | 10 229,0 | +893,0 | reclassement entre les composantes de DETTES_NON_FINANCIERES, total juste |
 | 2024 | ENGAGEMENTS_HORS_BILAN_DONNES | 6 062 | — | — | la balance ne distingue pas cette ligne |
 | 2024 | ENGAGEMENTS_HORS_BILAN_RECUS | 8 001 | — | — | la balance ne distingue pas cette ligne |
-| 2024 | REPORT_EXERCICES_ANTERIEURS | −2 047 770 | −1 924 066,3 | −123 703,7 | la loi y ajoute le solde des opérations de l'exercice |
+| 2024 | REPORT_EXERCICES_ANTERIEURS | −2 047 770 | −1 924 066,3 | −123 703,7 | le projet y ajoute le solde des opérations de l'exercice |
 | 2025 | AUTRES_CREANCES_BRUT | 33 145 | 33 144,1 | +0,9 | reclassement entre les composantes de CREANCES_BRUT, total juste |
 | 2025 | AUTRES_DETTES_NON_FINANCIERES | 163 563 | 163 559,1 | +3,9 | reclassement entre les composantes de DETTES_NON_FINANCIERES, total juste |
 | 2025 | CREANCES_CLIENTS | 3 033 | 3 032,0 | +1,0 | reclassement entre les composantes de CREANCES, total juste |
 | 2025 | CREANCES_REDEVABLES | 80 229 | 80 223,0 | +6,0 | reclassement entre les composantes de CREANCES, total juste |
 | 2025 | DETTES_FONCTIONNEMENT | 11 513 | 11 501,0 | +12,0 | reclassement entre les composantes de DETTES_NON_FINANCIERES, total juste |
 
-En 2025, la situation nette de la loi comprend le solde des opérations de l'exercice (−129 467 M€) sans qu'aucune de ses lignes le porte : la balance, dont la situation nette (l'actif moins le passif) est celle de la loi, le laisse dans les comptes de charges et de produits, et la somme des lignes de la loi s'écarte de son total d'autant (section 1).
+En 2025, la situation nette du projet comprend le solde des opérations de l'exercice (−129 467 M€) sans qu'aucune de ses lignes le porte. La balance donne la même situation nette (l'actif moins le passif) mais laisse ce solde dans les comptes de charges et de produits. La somme des lignes du projet s'écarte donc de son total d'autant (section 1).
 
 ## 15. Dette négociable de l'État
 
@@ -2969,7 +2990,7 @@ Les variations depuis le début de l'année que l'Insee publie avec l'encours, c
 | 2023-11 | MOYEN_LONG_TERME_EUROS | +100 739 | +127 969 | −27 230 |
 | 2023-11 | TAUX_FIXE | +122 994 | +140 580 | −17 586 |
 
-Le tableau de financement de l'État, dans la loi d'approbation des comptes de chaque année, en milliards d'euros : la variation de l'encours à court terme d'une fin d'année à l'autre, contre la variation nette des titres à court terme ; celle de l'encours à moyen et long terme, contre les émissions nettes des rachats moins les amortissements. L'écart de celle-ci est la revalorisation des titres indexés sur l'inflation : l'encours compte leur supplément d'indexation, que les émissions et les amortissements du tableau ne comptent pas, sauf les suppléments versés à l'échéance des titres, qu'il range dans les amortissements. La revalorisation est donc la variation du différentiel d'indexation de la balance de l'État (section 14), plus les suppléments versés ; elle ne se calcule qu'à partir de 2017, la première balance de la base étant celle de 2016.
+Le tableau de financement de l'État figure dans le projet de loi d'approbation des comptes de chaque année. Le contrôle compare, en milliards d'euros, la variation de l'encours à court terme d'une fin d'année à l'autre à la variation nette des titres à court terme et celle de l'encours à moyen et long terme aux émissions nettes des rachats moins les amortissements. L'écart de celle-ci est la revalorisation des titres indexés sur l'inflation : l'encours compte leur supplément d'indexation, que les émissions et les amortissements du tableau ne comptent pas, sauf les suppléments versés à l'échéance des titres, qu'il range dans les amortissements. La revalorisation est donc la variation du différentiel d'indexation de la balance de l'État (section 14), plus les suppléments versés ; elle ne se calcule qu'à partir de 2017, la première balance de la base étant celle de 2016.
 
 | Année | Court terme : variation de l'encours | Variation nette des titres à court terme | Écart | Moyen et long terme : variation de l'encours | Émissions moins amortissements | Écart | Revalorisation des titres indexés | Reste |
 |---|---|---|---|---|---|---|---|---|
@@ -3009,7 +3030,7 @@ L'encours de la fin de chaque exercice contre les titres négociables de la bala
 
 À l'arrondi près, l'encours égale le nominal et l'indexation de la balance 0 exercice sur 10 ; l'encours à court terme, les BTF, 10 exercices sur 10 ; l'encours indexé, les OAT indexées et leur indexation, 9 exercices sur 10. L'écart de l'encours au nominal et à l'indexation va de 7 à 28 millions d'euros, dans un sens ou dans l'autre, soit au plus 0,001 % de l'encours ; ni l'Insee ni la balance n'en donnent la cause.
 
-Les titres négociables du bilan de la loi d'approbation des comptes (sa première version publiée), contre l'encours et les intérêts que la balance range avec les titres, en millions d'euros :
+Les titres négociables du premier bilan publié dans le projet de loi d'approbation des comptes, contre l'encours et les intérêts que la balance range avec les titres, en millions d'euros :
 
 | Exercice | Titres négociables du bilan | Encours | Différence | Intérêts (balance) | Reste |
 |---|---|---|---|---|---|
@@ -3050,7 +3071,7 @@ De 1981 à 1989, le total de l'export pour CPS_S12_FP est le double de la somme 
 
 ## 17. Budget voté et budget exécuté
 
-Les crédits qu'ouvre la loi de finances initiale de chaque année, de 2006 à 2026 (états B, C et D), contre ce que constate la loi d'approbation des comptes de la même année : les dépenses, fonds de concours compris, et les autorisations d'engagement consommées (articles 4 à 6). L'écart vient des lois de finances rectificatives, que la section 21 ajoute aux crédits votés, des décrets d'avance, de virement, de transfert et d'annulation, des reports de crédits de l'année précédente, des fonds de concours et des crédits restés sans emploi : la base n'a pas encore ceux-ci un à un. Pour 2006, le texte lu ne donne que les crédits du budget général. La section 2 vérifie que chaque mission votée égale la somme de ses programmes.
+Les crédits qu'ouvre la loi de finances initiale de chaque année, de 2006 à 2026 (états B, C et D), contre ce que présente le projet de loi d'approbation des comptes de la même année : les dépenses, fonds de concours compris, et les autorisations d'engagement consommées (articles 4 à 6). L'écart vient des lois de finances rectificatives, que la section 21 ajoute aux crédits votés, des décrets d'avance, de virement, de transfert et d'annulation, des reports de crédits de l'année précédente, des fonds de concours et des crédits restés sans emploi : la base n'a pas encore ceux-ci un à un. Pour 2006, le texte lu ne donne que les crédits du budget général. La section 2 vérifie que chaque mission votée égale la somme de ses programmes.
 
 Budget général, en milliards d'euros :
 
@@ -3104,7 +3125,7 @@ Budgets annexes et comptes spéciaux dotés de crédits : crédits de paiement v
 | 2025 | 2,5 | 2,4 | 76,4 | 75,4 | 149,9 | 142,0 |
 | 2026 | 2,6 | — | 78,1 | — | 150,7 | — |
 
-Missions, budgets annexes et comptes : 947 des 971 missions votées se retrouvent, sous le même identifiant, dans la loi d'approbation des comptes de l'année, et 3 115 des 3 406 programmes votés. Les missions votées sans aucun crédit n'ont rien à exécuter : Accords monétaires internationaux (19 années entre 2007 et 2025) ; Audiovisuel public (2025). Les crédits des missions « Provisions », puis « Crédits non répartis », n'ont pas d'exécution propre : un décret les répartit en cours d'année entre les programmes des autres missions (article 11 de la loi organique relative aux lois de finances), et la loi d'approbation des comptes n'y constate aucune dépense ; en 2016, elle ne leur donne aucun montant. Les autres missions sans vis-à-vis, votées sans que la loi d'approbation des comptes leur donne de montant sous le même identifiant (« votée seule ») ou l'inverse (« exécutée seule »), avec leurs crédits votés ou ce que cette loi en constate de consommé, en millions d'euros :
+Missions, budgets annexes et comptes : 947 des 971 missions votées se retrouvent, sous le même identifiant, dans le projet de loi d'approbation des comptes de l'année, et 3 115 des 3 406 programmes votés. Les missions votées sans aucun crédit n'ont rien à exécuter : Accords monétaires internationaux (19 années entre 2007 et 2025) ; Audiovisuel public (2025). Les crédits des missions « Provisions », puis « Crédits non répartis », n'ont pas d'exécution propre : un décret les répartit en cours d'année entre les programmes des autres missions (article 11 de la loi organique relative aux lois de finances). Le projet de loi d'approbation des comptes n'y indique aucune dépense. En 2016, il ne leur donne aucun montant. Les autres missions sans vis-à-vis figurent sous le même identifiant dans un seul texte, soit la loi de finances initiale (« votée seule »), soit le projet d'approbation des comptes (« exécutée seule »). Le tableau donne leurs crédits votés ou les montants consommés, en millions d'euros.
 
 | Année | Catégorie | Mission ou compte | Rapprochement | Autorisations d'engagement | Crédits de paiement ou dépenses |
 |---|---|---|---|---|---|
@@ -3139,7 +3160,7 @@ Les 15 plus grands écarts entre les dépenses d'une mission du budget général
 
 ## 18. Recettes votées et solde voté
 
-Les recettes qu'évalue la loi de finances initiale de chaque année, de 2006 à 2026 (état A), et les soldes que fixe son article d'équilibre, contre ce que constate la loi d'approbation des comptes de la même année. Une évaluation de recettes n'est pas un plafond : l'écart vient de la conjoncture, des mesures votées en cours d'année et de la prévision elle-même. Les recettes fiscales sont nettes des remboursements et dégrèvements ; jusqu'à la loi pour 2022, l'état A les évalue brutes, et le tableau de l'article d'équilibre donne leur total net, en millions d'euros. L'import vérifie chaque division de l'état A contre ses lignes, chaque compte contre ses sections et ses lignes, et les montants du tableau d'équilibre entre eux et contre les états A à D, au million près ; la section 2 refait les sommes de l'état A.
+Les recettes qu'évalue la loi de finances initiale de chaque année, de 2006 à 2026 (état A), et les soldes que fixe son article d'équilibre, contre ce que présente le projet de loi d'approbation des comptes de la même année. Une évaluation de recettes n'est pas un plafond : l'écart vient de la conjoncture, des mesures votées en cours d'année et de la prévision elle-même. Les recettes fiscales sont nettes des remboursements et dégrèvements ; jusqu'à la loi pour 2022, l'état A les évalue brutes, et le tableau de l'article d'équilibre donne leur total net, en millions d'euros. L'import vérifie chaque division de l'état A contre ses lignes, chaque compte contre ses sections et ses lignes, et les montants du tableau d'équilibre entre eux et contre les états A à D, au million près ; la section 2 refait les sommes de l'état A.
 
 Budget général, en milliards d'euros :
 
@@ -3167,7 +3188,7 @@ Budget général, en milliards d'euros :
 | 2025 | 349,6 | 356,4 | +6,8 | 21,0 | 24,0 | +3,0 | 68,3 | 69,0 | +0,7 |
 | 2026 | 363,6 | — | — | 28,9 | — | — | 73,3 | — | — |
 
-Soldes, en milliards d'euros ; jusqu'aux comptes de 2012, le solde général exécuté est le solde d'exécution des lois de finances, que la loi arrête hors budgets annexes, presque toujours équilibrés :
+Soldes, en milliards d'euros ; jusqu'aux comptes de 2012, le solde général exécuté est le solde d'exécution des lois de finances, présenté hors budgets annexes, presque toujours équilibrés :
 
 | Année | Solde du budget général : voté | exécuté | Écart | Solde général : voté | exécuté | Écart |
 |---|---|---|---|---|---|---|
@@ -3219,7 +3240,7 @@ Budgets annexes (fonds de concours compris) et comptes spéciaux : recettes vot�
 | 2025 | 2,9 | 3,0 | 74,6 | 71,3 | 149,4 | 143,6 |
 | 2026 | 3,0 | — | 77,5 | — | 149,7 | — |
 
-Compte par compte : 298 des 319 recettes de budgets annexes et de comptes spéciaux votées pour les années dont les comptes sont arrêtés, de 2006 à 2025, se retrouvent, sous le même identifiant, dans la loi d'approbation des comptes de l'année. Les 21 autres n'y ont pas de recettes sous cet identifiant : « Accords monétaires internationaux » (16 années entre 2008 et 2025, évaluées à zéro), « Gestion et valorisation des ressources tirées de l’utilisation du spectre hertzien » (2009 et 2010), « Avances à l’audiovisuel » (2009), « Engagements en faveur de la forêt dans le cadre de la lutte contre le changement climatique » (2011) et « Participation de la France au désendettement de la Grèce » (2022, évaluées à zéro). Les 10 plus grands écarts entre les recettes d'un compte et leur évaluation, en milliards d'euros :
+Compte par compte : 298 des 319 recettes de budgets annexes et de comptes spéciaux votées pour les années dont l'exécution est publiée, de 2006 à 2025, se retrouvent, sous le même identifiant, dans le projet de loi d'approbation des comptes de l'année. Les 21 autres n'y ont pas de recettes sous cet identifiant : « Accords monétaires internationaux » (16 années entre 2008 et 2025, évaluées à zéro), « Gestion et valorisation des ressources tirées de l’utilisation du spectre hertzien » (2009 et 2010), « Avances à l’audiovisuel » (2009), « Engagements en faveur de la forêt dans le cadre de la lutte contre le changement climatique » (2011) et « Participation de la France au désendettement de la Grèce » (2022, évaluées à zéro). Les 10 plus grands écarts entre les recettes d'un compte et leur évaluation, en milliards d'euros :
 
 | Année | Catégorie | Compte | Votées | Exécutées | Écart |
 |---|---|---|---|---|---|
@@ -3236,7 +3257,7 @@ Compte par compte : 298 des 319 recettes de budgets annexes et de comptes spéci
 
 ## 19. Financement voté
 
-Le tableau de financement que prévoit l'article d'équilibre de la loi de finances initiale de chaque année, de 2006 à 2026, et le plafond qu'elle fixe à la variation nette, appréciée en fin d'année, de la dette négociable de l'État d'une durée supérieure à un an, contre le tableau de financement que constate la loi d'approbation des comptes de la même année. La variation de la dette est, pour l'un et l'autre, les émissions de dette à moyen et long termes, nettes des rachats, moins l'amortissement du nominal de cette dette. L'import vérifie que le tableau voté s'additionne, que son déficit est l'opposé du solde général de l'article d'équilibre, et que le plafond égale la variation qu'il prévoit. Les lois de finances rectificatives réécrivent le tableau et relèvent souvent le plafond en cours d'année (section 21).
+Le tableau de financement que prévoit l'article d'équilibre de la loi de finances initiale de chaque année, de 2006 à 2026, et le plafond qu'elle fixe à la variation nette, appréciée en fin d'année, de la dette négociable de l'État d'une durée supérieure à un an, contre le tableau de financement du projet de loi d'approbation des comptes de la même année. La variation de la dette est, pour l'un et l'autre, les émissions de dette à moyen et long termes, nettes des rachats, moins l'amortissement du nominal de cette dette. L'import vérifie que le tableau voté s'additionne, que son déficit est l'opposé du solde général de l'article d'équilibre, et que le plafond égale la variation qu'il prévoit. Les lois de finances rectificatives réécrivent le tableau et relèvent souvent le plafond en cours d'année (section 21).
 
 En milliards d'euros :
 
@@ -3264,11 +3285,11 @@ En milliards d'euros :
 | 2025 | 303,5 | 290,5 | 300,0 | 300,0 | 133,9 | 133,9 |
 | 2026 | 310,0 | — | 310,0 | — | 142,5 | — |
 
-Sur les 20 années dont les comptes sont arrêtés, la variation exécutée dépasse le plafond de la loi de finances initiale en 4 : 2008, 2009, 2010 et 2020. La base ne dit pas si le plafond en vigueur en fin d'année, celui de la dernière loi de finances de l'année, a été respecté.
+Sur les 20 années dont l'exécution est publiée, la variation exécutée dépasse le plafond de la loi de finances initiale en 4 : 2008, 2009, 2010 et 2020. La base ne dit pas si le plafond en vigueur en fin d'année, celui de la dernière loi de finances de l'année, a été respecté.
 
 ## 20. Plafonds d'emplois votés
 
-Les plafonds d'emplois que fixe la loi de finances initiale de chaque année, de 2006 à 2026 : celui des emplois rémunérés par l'État, que fixe l'article d'équilibre et que la seconde partie de la loi répartit par ministère et par budget annexe, puis ceux des opérateurs de l'État, des agents de droit local des établissements à autonomie financière et des autorités publiques indépendantes. Les emplois de l'État et des autorités se comptent en équivalents temps plein travaillé (ETPT), ceux des établissements à autonomie financière en équivalents temps plein (ETP), et ceux des opérateurs en ETP jusqu'à la loi pour 2014, en ETPT depuis. L'import vérifie chaque tableau contre ses lignes et contre la phrase qui l'annonce, et la section 2 refait ces sommes ; les lois de finances rectificatives les modifient en cours d'année (section 21). La loi d'approbation des comptes ne constate pas d'emplois : la section 22 compare ces plafonds aux emplois consommés que donnent la Cour des comptes et la DGAFP.
+Les plafonds d'emplois que fixe la loi de finances initiale de chaque année, de 2006 à 2026 : celui des emplois rémunérés par l'État, que fixe l'article d'équilibre et que la seconde partie de la loi répartit par ministère et par budget annexe, puis ceux des opérateurs de l'État, des agents de droit local des établissements à autonomie financière et des autorités publiques indépendantes. Les emplois de l'État et des autorités se comptent en équivalents temps plein travaillé (ETPT), ceux des établissements à autonomie financière en équivalents temps plein (ETP), et ceux des opérateurs en ETP jusqu'à la loi pour 2014, en ETPT depuis. L'import vérifie chaque tableau contre ses lignes et contre la phrase qui l'annonce, et la section 2 refait ces sommes ; les lois de finances rectificatives les modifient en cours d'année (section 21). Les projets de loi d'approbation des comptes ne donnent pas les emplois consommés. La section 22 compare ces plafonds aux emplois que publient la Cour des comptes, la direction du budget et la DGAFP.
 
 | Année | État (article d'équilibre) | Budget général | Budgets annexes | Opérateurs (ETP) | Opérateurs (ETPT) | Établissements à autonomie financière (ETP) | Autorités publiques indépendantes |
 |---|---|---|---|---|---|---|---|
@@ -3298,7 +3319,7 @@ Pour 2026, le tableau qui répartit le plafond des emplois de l'État par minist
 
 ## 21. Lois de finances rectificatives
 
-Les crédits qu'ouvrent et qu'annulent, en cours d'année, les lois de finances rectificatives, et depuis 2023 les lois de finances de fin de gestion, de 2006 à 2025 : 37 lois. La loi n° 2010-606 du 7 juin 2010, qui accorde la garantie de l'État au mécanisme européen de stabilisation, n'en ouvre ni n'en annule. L'import vérifie que le total de chaque état égale ce qu'ouvrent et annulent les articles de la loi, et la section 2 refait les sommes des missions et des programmes. Les crédits votés de l'année sont ceux de la loi de finances initiale (section 17), plus les ouvertures et moins les annulations de ces lois ; l'écart qui reste avec les dépenses que constate la loi d'approbation des comptes vient des décrets d'avance et d'annulation, des reports de crédits de l'année précédente, des fonds de concours et des crédits restés sans emploi, que la base ne lit pas encore.
+Les crédits qu'ouvrent et qu'annulent, en cours d'année, les lois de finances rectificatives, et depuis 2023 les lois de finances de fin de gestion, de 2006 à 2025 : 37 lois. La loi n° 2010-606 du 7 juin 2010, qui accorde la garantie de l'État au mécanisme européen de stabilisation, n'en ouvre ni n'en annule. L'import vérifie que le total de chaque état égale ce qu'ouvrent et annulent les articles de la loi, et la section 2 refait les sommes des missions et des programmes. Les crédits votés de l'année sont ceux de la loi de finances initiale (section 17), plus les ouvertures et moins les annulations de ces lois ; l'écart qui reste avec les dépenses que présente le projet de loi d'approbation des comptes vient des décrets d'avance et d'annulation, des reports de crédits de l'année précédente, des fonds de concours et des crédits restés sans emploi, que la base ne lit pas encore.
 
 Lois de chaque année : 2006 : 2006-1771 ; 2007 : 2007-1824 ; 2008 : 2008-1061, 2008-1443 ; 2009 : 2009-122, 2009-431, 2009-1674 ; 2010 : 2010-237, 2010-463, 2010-1658 ; 2011 : 2011-900, 2011-1117, 2011-1416, 2011-1978 ; 2012 : 2012-354, 2012-958, 2012-1510 ; 2013 : 2013-1279 ; 2014 : 2014-891, 2014-1655 ; 2015 : 2015-1786 ; 2016 : 2016-1918 ; 2017 : 2017-1640, 2017-1775 ; 2018 : 2018-1104 ; 2019 : 2019-1270 ; 2020 : 2020-289, 2020-473, 2020-935, 2020-1473 ; 2021 : 2021-953, 2021-1549 ; 2022 : 2022-1157, 2022-1499 ; 2023 : 2023-1114 ; 2024 : 2024-1167 ; 2025 : 2025-1173.
 
@@ -3377,7 +3398,7 @@ Budgets annexes et comptes spéciaux dotés de crédits, crédits de paiement ou
 | 2024 | — | 37,7 | 134,3 | 40,7 | 231,7 | 2 016,1 |
 | 2025 | — | 15,4 | 44,3 | 4,8 | 234,7 | 3 466,0 |
 
-Missions et programmes : 3 063 des 3 068 missions, budgets annexes, comptes et programmes que dotent ou annulent ces lois, année par année, se retrouvent sous le même identifiant dans la loi de finances initiale ou dans la loi d'approbation des comptes de l'année. Les autres, souvent des programmes que ces lois créent :
+Missions et programmes : 3 063 des 3 068 missions, budgets annexes, comptes et programmes que dotent ou annulent ces lois, année par année, se retrouvent sous le même identifiant dans la loi de finances initiale ou le projet de loi d'approbation des comptes de l'année. Les autres sont souvent des programmes créés par les lois rectificatives.
 
 | Année | Mission ou programme |
 |---|---|
@@ -3632,7 +3653,7 @@ Les notes des chiffres disent ce que la loi fait d'autre que changer le nombre d
 
 ## 22. Emplois consommés
 
-Les emplois de l'État consommés dans l'année, en équivalents temps plein travaillé (ETPT) : tels que les donne le rapport de la Cour des comptes sur le budget de l'année (sur l'année suivante pour 2008), pour l'État budgets annexes compris ou pour le budget général seul, selon ce que dit le rapport ; tels que la direction du budget les publie avec les données des projets de loi de règlement pour 2019 et 2020 (synthèse des rapports annuels de performances), pour le budget général et les budgets annexes, et pour 2018 tels que les reprend la synthèse de 2019 (marqués « rappel ») ; et tels que la DGAFP les reprend des lois de règlement et des rapports annuels de performances dans son rapport annuel de l'année suivante, pour 2006, 2007, 2010, 2011, 2016, 2017 et depuis 2021, pour l'État, le budget général et les budgets annexes (2006 : le rappel qu'en donne l'édition 2007-2008). Chacun se compare au plafond de même champ, celui de l'article d'équilibre ou la ligne « I. Budget général » ou « II. Budgets annexes » du tableau qui le répartit, que fixe la loi de finances initiale (section 20) et que peut changer une loi rectificative (section 21) : le plafond de l'année est celui de la dernière loi qui le fixe ; l'écart se calcule sur le chiffre de la Cour, à défaut sur celui de la direction du budget, à défaut sur celui de la DGAFP. L'import vérifie que chaque plafond que cite la Cour est celui que la base lit dans ces lois ; la section 6 compare les deux sources.
+Les emplois de l'État consommés dans l'année, en équivalents temps plein travaillé (ETPT) : tels que les donne le rapport de la Cour des comptes sur le budget de l'année (sur l'année suivante pour 2008), pour l'État budgets annexes compris ou pour le budget général seul, selon ce que dit le rapport ; tels que la direction du budget les publie avec les données des projets de loi de règlement pour 2019 et 2020 (synthèse des rapports annuels de performances), pour le budget général et les budgets annexes, et pour 2018 tels que les reprend la synthèse de 2019 (marqués « rappel ») ; et tels que la DGAFP les reprend des textes de règlement et des rapports annuels de performances dans son rapport annuel de l'année suivante, pour 2006, 2007, 2010, 2011, 2016, 2017 et depuis 2021, pour l'État, le budget général et les budgets annexes (2006 : le rappel qu'en donne l'édition 2007-2008). Chacun se compare au plafond de même champ, celui de l'article d'équilibre ou la ligne « I. Budget général » ou « II. Budgets annexes » du tableau qui le répartit, que fixe la loi de finances initiale (section 20) et que peut changer une loi rectificative (section 21) : le plafond de l'année est celui de la dernière loi qui le fixe ; l'écart se calcule sur le chiffre de la Cour, à défaut sur celui de la direction du budget, à défaut sur celui de la DGAFP. L'import vérifie que chaque plafond que cite la Cour est celui que la base lit dans ces lois ; la section 6 compare les deux sources.
 
 | Année | Emplois | Cour des comptes | Direction du budget | DGAFP | Plafond initial | Plafond rectifié | Consommés − plafond de l'année |
 |---|---|---|---|---|---|---|---|
@@ -3753,7 +3774,7 @@ Ministères dont la consommation dépasse le plafond voté de l'année, celui de
 
 ## 24. Dépenses fiscales
 
-Le coût de chaque dépense fiscale, en millions d'euros, tel que le chiffre le tome II de l'annexe « Évaluations des voies et moyens » des projets de loi de finances pour 2019 à 2027 : pour chaque dépense, l'avant-dernière année (« réalisation », une estimation), la dernière et celle du projet de loi (prévisions). Les tomes des projets de loi pour 2020 à 2023 sont lus dans les classeurs de data.economie.gouv.fr, les autres dans leur PDF (budget.gouv.fr, qui refuse les robots, ou l'Assemblée nationale) ; budget.gouv.fr ne publie plus les tomes d'avant le projet de loi pour 2019. Un tome ne chiffre pas toutes les dépenses qu'il recense (« nc », non chiffré ; « ε », moins de 0,5 million d'euros ; « - », sans effet budgétaire) : la somme ci-dessous est celle des seules dépenses chiffrées, année par année. Elle est inférieure au total que le tome annonce pour les années de prévision, où il reprend le dernier montant connu d'une dépense qu'il ne chiffre pas ; ce total annoncé n'est pas lu. Les recettes fiscales nettes du budget général sont celles que constate la loi d'approbation des comptes de l'année (section 18) : le rapport des deux n'est qu'un ordre de grandeur, une dépense fiscale n'étant pas une recette perdue à comportement inchangé, et certaines portant sur des impôts locaux ou affectés.
+Le coût de chaque dépense fiscale, en millions d'euros, tel que le chiffre le tome II de l'annexe « Évaluations des voies et moyens » des projets de loi de finances pour 2019 à 2027 : pour chaque dépense, l'avant-dernière année (« réalisation », une estimation), la dernière et celle du projet de loi (prévisions). Les tomes des projets de loi pour 2020 à 2023 sont lus dans les classeurs de data.economie.gouv.fr, les autres dans leur PDF (budget.gouv.fr, qui refuse les robots, ou l'Assemblée nationale) ; budget.gouv.fr ne publie plus les tomes d'avant le projet de loi pour 2019. Un tome ne chiffre pas toutes les dépenses qu'il recense (« nc », non chiffré ; « ε », moins de 0,5 million d'euros ; « - », sans effet budgétaire) : la somme ci-dessous est celle des seules dépenses chiffrées, année par année. Elle est inférieure au total que le tome annonce pour les années de prévision, où il reprend le dernier montant connu d'une dépense qu'il ne chiffre pas ; ce total annoncé n'est pas lu. Les recettes fiscales nettes du budget général sont celles que présente le projet de loi d'approbation des comptes de l'année (section 18) : le rapport des deux n'est qu'un ordre de grandeur, une dépense fiscale n'étant pas une recette perdue à comportement inchangé, et certaines portant sur des impôts locaux ou affectés.
 
 | Projet de loi de finances | Année | Statut | Dépenses chiffrées | Somme (Md€) | Recettes fiscales nettes constatées (Md€) | Somme / recettes |
 |---|---|---|---|---|---|---|
@@ -3978,7 +3999,7 @@ Exemptions d'assiette : le total de chaque tableau est comparé à la somme de s
 | 2027 | Assiette exemptée | — | — | — | — | — | — | 79,3 p |
 | 2027 | Cotisations équivalentes nettes | — | — | — | — | — | — | 16,6 p |
 
-Le coût réalisé des allègements généraux et des exonérations ciblées, d'après la première édition qui le donne, face aux recettes des régimes obligatoires de base que la base lit dans les lois de financement et d'approbation des comptes de la sécurité sociale, en milliards d'euros. Le rapport n'est qu'un ordre de grandeur : les mesures compensées par l'État sont déjà dans ces recettes, par leur compensation.
+Le coût réalisé des allègements généraux et des exonérations ciblées, d'après la première édition qui le donne, face aux recettes des régimes obligatoires de base selon les lois de financement et les projets de loi d'approbation des comptes de la sécurité sociale, en milliards d'euros. Le rapport n'est qu'un ordre de grandeur : les mesures compensées par l'État sont déjà dans ces recettes, par leur compensation.
 
 | Année | Coût réalisé | Édition | Recettes des régimes de base | Coût / recettes |
 |---|---|---|---|---|

@@ -2,7 +2,7 @@
 
 Fichier généré par `outils/synthetiser.py` à partir de la base : ne pas le modifier à la main.
 
-Les grands chiffres des comptes publics, tels que les publient leurs sources. Chaque nombre est un chiffre de la base, dans la version la plus récente de sa source, arrondi ici à l'affichage ; seules les parts en % d'un total, et une colonne d'écart signalée comme telle, sont calculées. Un déficit s'écrit avec le signe « − ». Pour relire un chiffre dans sa source, le chercher dans la table de la source citée sous chaque tableau (`base/tables/chiffres/<producteur>/<tableau>.csv`), qui donne son emplacement exact dans la copie archivée.
+Les tableaux reprennent les chiffres publiés dans la version la plus récente de chaque source, arrondis à l'affichage. Les parts en % d'un total, les écarts et les soldes de contrôle sont calculés à partir des chiffres publiés. Un déficit s'écrit avec le signe « − ». Pour relire un chiffre dans sa source, le chercher dans la table de la source citée sous chaque tableau (`base/tables/chiffres/<producteur>/<tableau>.csv`), qui donne son emplacement exact dans la copie archivée.
 
 ## L'essentiel en 2025
 
@@ -76,7 +76,21 @@ Les mêmes grandeurs, année par année, en milliards d'euros courants et en % d
 | 2024 | 1 672,7 | 57,0 | 1 503,5 | 51,2 | −169,1 | −5,8 | 3 306,1 | 112,6 |
 | 2025 | 1 714,1 | 57,3 | 1 562,5 | 52,2 | −151,6 | −5,1 | 3 460,1 | 115,7 |
 
-Sources : Insee, tableau 3.101 (`insee.t3101`, version du 2026-07-28) ; Insee, tableau 3.106 (`insee.t3106`, version du 2026-08-10) ; Insee, tableau 3.215 (`insee.t3215`, version du 2026-08-10).
+**Écarts entre tableaux de l'Insee.** Les dépenses et recettes viennent du tableau 3.215 et le solde du tableau 3.106. Les écarts suivants dépassent les arrondis de publication. Les calculs utilisent les montants avant l'arrondi d'affichage, en millions d'euros (M€).
+
+**2021**. Les dépenses et les recettes du tableau 3.215 sont inférieures de 43,0 M€ à celles du tableau 3.201. Ces deux écarts se compensent dans le solde.
+
+**2024**. Les dépenses du tableau 3.215 sont supérieures de 119,0 M€ à celles du tableau 3.201. Le solde recalculé avec les montants du tableau 3.215 diffère du solde publié dans le tableau 3.106 (−169 118 M€), repris dans la série ci-dessus.
+
+| Source en 2024 | Recettes | Dépenses | Solde recalculé (recettes − dépenses) |
+|---|---:|---:|---:|
+| Insee 3.201 | 1 503 471,1 | 1 672 589,2 | −169 118,1 |
+| Insee 3.215 | 1 503 471,1 | 1 672 708,2 | −169 237,1 |
+| Eurostat | 1 503 590,1 | 1 672 708,2 | −169 118,1 |
+
+Voir le [rapport de cohérence](controles/coherence.md) pour les comparaisons entre sources.
+
+Sources : Recettes, dépenses et principaux agrégats des administrations publiques (`eurostat.gov_10a_main`, version du 2026-10-21) ; Insee, tableau 3.101 (`insee.t3101`, version du 2026-07-28) ; Insee, tableau 3.106 (`insee.t3106`, version du 2026-08-10) ; Insee, tableau 3.201 (`insee.t3201`, version du 2026-08-10) ; Insee, tableau 3.215 (`insee.t3215`, version du 2026-08-10).
 
 ## Qui dépense : les sous-secteurs en 2025
 
@@ -171,7 +185,7 @@ Source : Insee, tableau 3.217 (`insee.t3217`, version du 2026-05-10).
 
 ## Le budget de l'État : voté et exécuté
 
-Le solde du budget général de l'État, en milliards d'euros, en comptabilité budgétaire : celui que prévoit la loi de finances initiale, puis celui que constate la loi qui approuve les comptes de l'année. Ce solde n'est pas le déficit de l'État au sens des comptes nationaux, qui suit d'autres règles.
+Le tableau compare le solde du budget général prévu par la loi de finances initiale au solde exécuté que présente le projet de loi de règlement ou d'approbation des comptes, en milliards d'euros. La comptabilité budgétaire et les comptes nationaux mesurent le déficit de l'État selon des règles différentes.
 
 | Année | Solde prévu par la loi de finances initiale | Solde exécuté | Exécuté − prévu |
 |---|---:|---:|---:|
@@ -199,11 +213,13 @@ Le solde du budget général de l'État, en milliards d'euros, en comptabilité 
 
 La dernière colonne est calculée ici. Les lois de finances rectificatives, que la base enregistre aussi, révisent la prévision en cours d'année.
 
+Les fiches des sources donnent la référence de la loi promulguée pour chaque exercice de 2006 à 2020. Les deux assemblées ont rejeté les projets d'approbation des comptes de 2021, 2022, 2023 et 2024. Pour 2025, l'Assemblée nationale a rejeté le projet et le Sénat l'a adopté. Les sources archivées n'attestent pas d'une approbation définitive des comptes. Voir les [fiches des sources](base/tables/sources.csv).
+
 Sources : 41 publications (Assemblée nationale (textes de loi) : `base/tables/chiffres/an/`, Sénat (textes de loi) : `base/tables/chiffres/senat/`).
 
 ## La sécurité sociale : les régimes de base en 2025
 
-Les recettes, les dépenses et le résultat de l'ensemble des régimes obligatoires de base de sécurité sociale, par branche, en milliards d'euros, tels que les approuve la loi. Les transferts entre branches s'annulent dans l'ensemble, qui n'est donc pas la somme des branches.
+Les recettes, les dépenses et le résultat de l'ensemble des régimes obligatoires de base de sécurité sociale, par branche, en milliards d'euros, d'après les tableaux d'équilibre présentés au Parlement. Les transferts entre branches s'annulent dans l'ensemble, qui n'est donc pas la somme des branches.
 
 | Branche | Recettes | Dépenses | Résultat |
 |---|---:|---:|---:|
@@ -221,6 +237,8 @@ Le résultat de l'ensemble des régimes de base, année par année :
 | Année | 2004 | 2005 | 2006 | 2007 | 2008 | 2009 | 2010 | 2011 | 2012 | 2013 | 2014 | 2015 | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Résultat | −11,5 | −11,4 | −7,8 | −9,1 | −9,7 | −21,7 | −25,5 | −19,1 | −15,1 | −13,1 | −9,3 | −6,3 | −3,4 | −1,9 | +0,3 | −0,2 | −37,3 | −27,7 | −21,0 | −11,9 | −16,4 | −22,0 |
+
+Les fiches des sources donnent la référence de la loi promulguée pour chaque exercice de 2004 à 2021. Les deux assemblées ont rejeté les projets d'approbation des comptes de 2022, 2023 et 2024. Pour 2025, l'Assemblée nationale a rejeté le projet et le Sénat l'a adopté. Les sources archivées n'attestent pas d'une approbation définitive des comptes. Voir les [fiches des sources](base/tables/sources.csv).
 
 Sources : 22 publications (Sénat (textes de loi) : `base/tables/chiffres/senat/`).
 

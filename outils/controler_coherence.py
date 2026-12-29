@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Contrôle la cohérence des chiffres enregistrés et écrit controles/coherence.md.
+"""Contrôle la cohérence des chiffres enregistrés et écrit controles/coherence.md et les conflits de subventions.
 
     python3 outils/controler_coherence.py
 
@@ -36,34 +36,34 @@ vérifie ce que disent les sources elles-mêmes :
    l'autre, et chaque collectivité contre les comptes de gestion que publie la DGCL et ses comptes individuels ; la TVA
    de chaque région, d'après l'OFGL et ses comptes individuels, et la part qui remplace sa dotation globale de
    fonctionnement ; les subventions d'investissement de l'État (DETR, DSIL, DPV, DSID), projet par projet, d'après la
-   DGCL ;
+   DGCL, et la concordance des codes Insee et Siren des communes avec ceux de la liste de l'OFGL de l'exercice ;
 12. les organismes publics : les listes et décomptes officiels des unités publiques, de l'Insee et de la DGCL, contre
    les unités dont la base a les comptes une à une ;
 13. les comptes individuels de la DGFiP : les identités que leurs maquettes énoncent, collectivité par collectivité, et
    chaque collectivité contre ses comptes de l'OFGL, pour les agrégats de même objet ;
 14. les balances des comptes de l'État : l'équilibre de chacune, celui des engagements hors bilan, et le bilan et le
-   compte de résultat qu'on en tire contre ceux des lois d'approbation des comptes, ligne par ligne ;
+   compte de résultat qu'on en tire contre ceux des projets de loi d'approbation des comptes, ligne par ligne ;
 15. la dette négociable de l'État : son encours de chaque mois contre les variations publiées avec lui, le tableau de
-   financement des lois d'approbation des comptes, et les titres négociables de la balance et du bilan de l'État ;
+   financement des projets de loi d'approbation des comptes et les titres négociables de la balance et du bilan ;
 16. les comptes de la protection sociale de la DREES : les prestations de chaque groupe de secteurs dans son classeur
    contre celles de ses secteurs dans l'export, et l'écart de l'ensemble des régimes contre le double compte d'un
    secteur ;
 17. le budget voté contre le budget exécuté : les crédits qu'ouvre chaque loi de finances initiale, au total et mission
-   par mission, contre les dépenses et les engagements que constate la loi d'approbation des comptes de l'année ;
+   par mission, contre les dépenses et les engagements que présente le projet de loi d'approbation des comptes de l'année ;
 18. les recettes votées et le solde voté : les recettes qu'évalue chaque loi de finances initiale et les soldes que
-   fixe son article d'équilibre, contre ceux que constate la loi d'approbation des comptes de l'année, au total et
+   fixe son article d'équilibre, contre ceux que présente le projet de loi d'approbation des comptes de l'année, au total et
    compte par compte ;
 19. le financement voté : le besoin de financement et les émissions de dette que prévoit chaque loi de finances
    initiale, et le plafond qu'elle fixe à la variation de la dette négociable à plus d'un an, contre le tableau de
-   financement que constate la loi d'approbation des comptes de l'année ;
+   financement que présente le projet de loi d'approbation des comptes de l'année ;
 20. les plafonds d'emplois votés : celui des emplois de l'État que fixe l'article d'équilibre de chaque loi de finances
    initiale, contre sa répartition par ministère et par budget annexe, et ceux des opérateurs, des établissements à
    autonomie financière et des autorités publiques indépendantes ;
 21. les lois de finances rectificatives : les crédits qu'ouvre et qu'annule chacune, ajoutés à ceux de la loi de finances
-   initiale, contre les dépenses et les engagements que constate la loi d'approbation des comptes de l'année, et leurs
-   missions et programmes contre ceux de ces deux lois ;
+   initiale, contre les dépenses et les engagements que présente le projet de loi d'approbation des comptes de l'année, et leurs
+   missions et programmes contre ceux de la loi initiale et du projet d'approbation des comptes ;
 22. les dépenses fiscales : le coût que chiffre chaque tome II des « Évaluations des voies et moyens », au total et par
-   impôt, d'un tome au suivant, et face aux recettes fiscales nettes que constate la loi d'approbation des comptes ;
+   impôt, d'un tome au suivant, et face aux recettes fiscales nettes que présente le projet de loi d'approbation des comptes ;
 23. les niches sociales : dans les annexes des projets de loi de financement et d'approbation des comptes de la
    sécurité sociale, chaque titre contre la somme des mesures rangées sous lui, une édition contre l'autre, et le coût
    réalisé face aux recettes des régimes obligatoires de base ;
@@ -98,7 +98,7 @@ import importer_organismes as organismes
 import importer_rei as rei
 import importer_subventions as subventions
 import versements_rei
-from commun import RACINE, en_parallele, lire, ressources_chiffres
+from commun import RACINE, ecrire, en_parallele, lire, ressources_chiffres
 
 RAPPORT = RACINE / "controles" / "coherence.md"
 
@@ -274,7 +274,7 @@ IDENTITES += [(f"LOLF.CS_A_CREDITS_{m}{_HORS}", [f"LOLF.CAS_{m}", f"LOLF.CCF_{m}
 IDENTITES += [("LOLF.COMPTES_COMMERCE_SOLDE", [f"LOLF.COMPTES_COMMERCE_RECETTES{_HORS}", f"-LOLF.COMPTES_COMMERCE_DEPENSES{_HORS}",
                                               f"LOLF.COMPTES_COMMERCE_RECETTES{_CLOS}", f"-LOLF.COMPTES_COMMERCE_DEPENSES{_CLOS}"])]
 
-# Articles liminaire, 2 et 3 des lois d'approbation des comptes : tableau de financement, compte de résultat et bilan
+# Articles liminaire, 2 et 3 des projets de loi d'approbation des comptes : financement, compte de résultat et bilan
 # de l'État, soldes structurel et effectif. Leurs lignes changent d'une année à l'autre et une case vide y vaut
 # « rien » : une composante marquée « ? » peut manquer. Une identité ne s'applique pas quand la source publie une
 # composante marquée « ! », qui réunit alors certaines des autres.
@@ -368,10 +368,10 @@ IDENTITES += [("CPS.EMPLOIS", ["?CPS." + c for c in _CPS_EMPLOIS]),
 # Article liminaire, en points de PIB : le solde effectif (au sens de Maastricht) est la somme des soldes structurel et
 # conjoncturel et des mesures ponctuelles et temporaires.
 IDENTITES += [("SEC2010.B9", ["PFP.SOLDE_STRUCTUREL", "PFP.SOLDE_CONJONCTUREL", "PFP.MESURES_PONCTUELLES_TEMPORAIRES"])]
-# Tableaux d'équilibre des lois de financement de la sécurité sociale : le solde est la différence des recettes et des
-# dépenses, pour chaque branche comme pour l'ensemble.
+# Tableaux d'équilibre des lois de financement et des projets d'approbation des comptes de la sécurité sociale.
+# Le solde est la différence des recettes et des dépenses, pour chaque branche comme pour l'ensemble.
 IDENTITES += [("COMPTES_SECU.RESULTAT_COMPTABLE", ["COMPTES_SECU.RECETTES", "-COMPTES_SECU.DEPENSES"])]
-# Situation patrimoniale de la sécurité sociale (annexe A des lois de financement) : chaque agrégat est la somme des
+# Situation patrimoniale de la sécurité sociale en annexe des mêmes textes. Chaque agrégat est la somme des
 # postes que le tableau présente cette année-là ; le résultat de l'exercice, au bilan, est celui des tableaux
 # d'équilibre et du tableau d'évolution du passif net ; le passif net, les fonds propres ; l'endettement financier
 # net, l'actif financier moins le passif financier.
@@ -672,12 +672,12 @@ PASSERELLES = [
      "de loi d'approbation des comptes",
      [(_LOI, "ETAT_LF", "LOLF.DEFICIT_A_FINANCER", 1)], [(_LOI, "ETAT_LF", "LOLF.RESULTAT_BUDGETAIRE", -1)]),
     ("Résultat comptable du régime général, Fonds de solidarité vieillesse compris (tableau 3.108), contre soldes du "
-     "régime général et du FSV approuvés par la loi de financement de la sécurité sociale",
+     "régime général et du FSV dans les tableaux d'équilibre présentés au Parlement",
      [("insee.t3108", "REGIME_GENERAL", "COMPTES_SECU.RESULTAT_COMPTABLE", 1)],
      [(_SECU, "REGIME_GENERAL_HORS_FSV", "COMPTES_SECU.RESULTAT_COMPTABLE", 1),
       (_SECU, "FSV", "COMPTES_SECU.RESULTAT_COMPTABLE", 1)]),
-    ("Dette amortie par la CADES, qu'approuve la loi de financement de la sécurité sociale, contre son résultat de "
-     "l'exercice dans la situation patrimoniale (annexe A)",
+    ("Dette amortie par la CADES selon les comptes de la sécurité sociale présentés au Parlement, contre son "
+     "résultat de l'exercice dans la situation patrimoniale en annexe",
      [(_SECU, "CADES", "LFSS.CADES_DETTE_AMORTIE", 1)], [(_SECU, "CADES", "COMPTES_SECU.RESULTAT_EXERCICE_BILAN", 1)]),
     ("Déficit de l'État au sens de Maastricht contre résultat d'exécution des lois de finances plus corrections (1), (2) "
      "et (3), dans le tableau 3.107",
@@ -1114,7 +1114,7 @@ PERIMETRES_DGCL = {"226700011": "DEP_67_BP", "226800019": "DEP_68_BP", "20009433
 # deux parts de leur dotation : celles d'un groupement et d'un département, celles d'une commune et d'un département. La
 # collectivité de Corse et les collectivités territoriales uniques de Martinique et de Guyane ont leurs comptes dans le
 # jeu des régions, les syndicats touristiques du jeu des dotations des groupements, dans celui des syndicats.
-COMMUNES, GFP, SYNDICATS = "ofgl.base-communes-consolidee", "ofgl.base-gfp-consolidee", "ofgl.base-syndicats-consolidee"
+COMMUNES, GFP, SYNDICATS = ofgl.COMMUNES, "ofgl.base-gfp-consolidee", "ofgl.base-syndicats-consolidee"
 DEPARTEMENTS, REGIONS = "ofgl.base-departements-consolidee", "ofgl.base-regions-consolidee"
 DGF = "COMPTES_LOCAUX.DGF"
 COMPTES_DES_DOTATIONS = {"ofgl.dotations-communes": COMMUNES, "ofgl.dotations-gfp": GFP,
@@ -1163,12 +1163,7 @@ SEUIL_PRODUIT = 0.01  # écart relatif du produit à la base multipliée par le 
 def listes_collectivites():
     """{(source, exercice): {siren: fiche}} : la liste la plus récente des collectivités de chaque exercice."""
     fichiers = {f["id"]: f for f in lire("tables/fichiers.csv")}
-    retenues = {}
-    for i in lire("tables/fichiers_collectivites.csv"):
-        cle = (i["source_id"], i["exercice"])
-        if i["contenu"] == "collectivites" and (cle not in retenues or i["version"] > retenues[cle]["version"]):
-            retenues[cle] = i
-    retenues = sorted(retenues.items())
+    retenues = sorted(ofgl.listes_retenues().items())
     listes = en_parallele(fiches_collectivites, [(fichiers[i["fichier_id"]],) for _, i in retenues],
                           poids=[int(fichiers[i["fichier_id"]]["octets"]) for _, i in retenues])
     return {cle: liste for (cle, _), liste in zip(retenues, listes)}
@@ -1929,9 +1924,12 @@ def partie_sommes(derniers):
     ecarts = [r for r in complets if not r["juste"]]
     lignes = ["## 1. Sommes comptables", "",
               "Un total contre la somme de ses composantes, pour chaque source, périmètre, fonction et année : en "
-              "montant, ou en % du PIB quand la source y donne aussi ses composantes. Les tableaux des lois "
-              "d'approbation des comptes changent de lignes d'une année à l'autre, et une case vide y vaut « rien » : "
-              "une composante qu'ils ne présentent pas une année y compte pour zéro.", "",
+              "montant, ou en % du PIB quand la source y donne aussi ses composantes. Les lignes des tableaux des "
+              "projets de loi d'approbation des comptes varient d'une année à l'autre. Le contrôle compte pour zéro "
+              "une case vide ou une composante absente du tableau de l'année.", "",
+              "Pour l'État et la sécurité sociale, le rapport compare les montants exécutés présentés au Parlement, "
+              "y compris dans les projets de loi rejetés. Les [fiches des sources](../base/tables/sources.csv) "
+              "précisent l'état de la procédure à la date de l'archivage.", "",
               f"{len(complets)} sommes vérifiées avec toutes leurs composantes : {len(complets) - len(ecarts)} justes, "
               f"{len(ecarts)} en écart.", ""]
 
@@ -1993,7 +1991,7 @@ def partie_additivite(derniers):
               "et chaque montant de ses comptes complets, qui ne sont pas consolidés (tableaux 7.301 à 7.306) ; pour "
               "la sécurité sociale, le résultat du régime général et celui des régimes de base, Fonds de solidarité "
               "vieillesse compris, contre la somme des leurs et de celui du FSV, et chaque poste de la situation "
-              "patrimoniale (annexe A des lois de financement) contre la somme de ses lignes par entité ; pour les "
+              "patrimoniale en annexe des textes soumis au Parlement contre la somme de ses lignes par entité ; pour les "
               "collectivités locales, dont la source ne consolide pas les montants entre niveaux, chaque montant d'un "
               "niveau contre la somme de ceux des niveaux qui le composent, et celui des groupements à fiscalité propre "
               "contre la somme de leurs types (annexes 2A et 2B des rapports de l'OFGL, budgets principaux et budgets "
@@ -2275,8 +2273,7 @@ def partie_collectivites(derniers, listes):
                           f"{ecart_lisible(e[4], 'euros')} en {e[3]} |")
         lignes.append("")
     return (lignes + partie_fiches_dgcl(listes, fiches) + partie_flux(listes, flux) + partie_fonctions(listes)
-            + partie_fiscalite(listes, teom) + partie_rei(teom) + partie_versements(derniers)
-            + partie_subventions())
+            + partie_fiscalite(listes, teom) + partie_rei(teom) + partie_versements(derniers))
 
 
 def concepts_lisibles(concepts):
@@ -3024,23 +3021,37 @@ def tva_regions(detail_par_annee):
     return resultat
 
 
-def subventions_par_annee():
+def subventions_par_annee(listes):
     """Les subventions d'investissement de l'État, d'après la copie la plus récente de chaque exercice de la liste de la
     DGCL : ({exercice: {dotation: [projets, bénéficiaires, montant]}}, {exercice: inscription},
-    {exercice: {type de bénéficiaire: [projets, montant]}})."""
+    {exercice: {type de bénéficiaire: [projets, montant]}}, contrôles des communes par année, détail des conflits)."""
     fichiers = {f["id"]: f for f in lire("tables/fichiers.csv")}
     retenues = {}
     for i in lire("tables/fichiers_subventions.csv"):
         if i["exercice"] not in retenues or i["version"] > retenues[i["exercice"]]["version"]:
             retenues[i["exercice"]] = i
-    par_dotation, par_type = {}, {}
+    par_dotation, par_type, controles, conflits = {}, {}, {}, []
     referentiel = lire("tables/dispositifs_subventions.csv")
     for exercice, inscrit in sorted(retenues.items()):
         _, lignes = subventions.projets(fichiers[inscrit["fichier_id"]], referentiel)
         dotations = collections.defaultdict(lambda: [0, set(), decimal.Decimal(0)])
         types = collections.defaultdict(lambda: [0, decimal.Decimal(0)])
-        for l in lignes:
+        fiches = listes.get((COMMUNES, exercice), {})
+        par_insee = subventions.index_communes(fiches)
+        effectifs, engagements = collections.Counter(), decimal.Decimal(0)
+        for numero, l in enumerate(lignes, start=2):
             montant = l["montant"] or decimal.Decimal(0)
+            etat, siren_attendu, insee_attendu = subventions.verifier_beneficiaire(l, fiches, par_insee)
+            effectifs[etat] += 1
+            if etat == "conflit":
+                engagements += montant
+                conflits.append({"exercice": exercice, "fichier_id": inscrit["fichier_id"], "ligne_source": numero,
+                                 "dispositif": l["dispositif"], "nom_declare": l["beneficiaire_nom"],
+                                 "code_insee": l["beneficiaire_code_insee"], "siren_selon_insee": siren_attendu,
+                                 "nom_selon_insee": fiches[siren_attendu]["lbudg"], "siren": l["beneficiaire_siren"],
+                                 "insee_selon_siren": insee_attendu,
+                                 "nom_selon_siren": fiches[l["beneficiaire_siren"].strip()]["lbudg"],
+                                 "subvention_euros": l["montant"], "intitule": l["intitule"]})
             entree = dotations[l["dispositif"]]
             entree[0] += 1
             if l["cle"]:
@@ -3051,15 +3062,16 @@ def subventions_par_annee():
             genre[1] += montant
         par_dotation[exercice] = {d: [n, len(b), float(m)] for d, (n, b, m) in dotations.items()}
         par_type[exercice] = {g: [n, float(m)] for g, (n, m) in types.items()}
-    return par_dotation, retenues, par_type
+        controles[exercice] = effectifs, engagements
+    return par_dotation, retenues, par_type, controles, conflits
 
 
-def partie_subventions():
+def partie_subventions(listes):
     """Les subventions d'investissement que l'État accorde aux collectivités au titre de la DETR, de la DSIL, de la DPV
     et de la DSID, projet par projet, d'après la DGCL."""
-    par_dotation, retenues, par_type = subventions_par_annee()
+    par_dotation, retenues, par_type, controles, conflits = subventions_par_annee(listes)
     if not par_dotation:
-        return []
+        return [], conflits
     libelles = {d["dispositif"]: d["libelle"] for d in lire("tables/dispositifs_subventions.csv")}
     dotations = sorted({d for e in par_dotation.values() for d in e}, key=lambda d: (d.split()[0], d))
     exercices = sorted(par_dotation)
@@ -3082,7 +3094,8 @@ def partie_subventions():
         lignes.append(f"| {e} | " + " | ".join(cellules) + f" | {fr(total / 1e6, 1)} | {fr(int(retenues[e]['projets']), 0)} "
                       f"| {fr(int(retenues[e]['beneficiaires']), 0)} |")
     lignes += ["", "Les dotations : " + " ; ".join(f"{d}, {libelles[d][0].lower() + libelles[d][1:]}" for d in dotations)
-               + ". Un bénéficiaire est désigné par le code Insee d'une commune, sinon par son numéro Siren.", "",
+               + ". La colonne « Bénéficiaires » compte les codes distincts déclarés avant contrôle, en retenant "
+               "le code Insee d'une commune, à défaut le numéro Siren.", "",
                "Ce que la source donne mal, que l'import compte sans le corriger : un bénéficiaire qu'aucun code ne "
                "désigne, une subvention ou un coût absent ou illisible (le projet compte alors pour zéro dans les "
                "totaux s'il n'a pas de subvention lisible), une subvention qui dépasse le coût du projet.", "",
@@ -3092,13 +3105,38 @@ def partie_subventions():
         r = retenues[e]
         lignes.append(f"| {e} | {r['version']} | {fr(int(r['projets']), 0)} | {fr(int(r['sans_beneficiaire']), 0)} | "
                       f"{fr(int(r['montants_illisibles']), 0)} | {fr(int(r['depassements']), 0)} |")
+    lignes += ["", "#### Vérification des communes bénéficiaires", "",
+               "Pour chaque projet de type « commune », on recherche le code Insee et le numéro Siren dans la "
+               "liste des communes de l'OFGL du même exercice. Il y a conflit si les deux codes désignent chacun "
+               "une commune différente sans ambiguïté. Les autres types de bénéficiaires sont hors de ce contrôle.", "",
+               "| Exercice | Projets communaux | Codes concordants | Incomplets | Inconnus | Ambigus | Sans liste "
+               "OFGL | Conflits | Engagements en conflit (€) |", "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    for e, (effectifs, engagements) in controles.items():
+        nombres = [effectifs.total() - effectifs["hors_champ"]]
+        nombres += [effectifs[k] for k in ("concordant", "incomplet", "inconnu", "ambigu", "sans_referentiel", "conflit")]
+        lignes.append(f"| {e} | " + " | ".join(fr(n, 0) for n in nombres) + f" | {fr(engagements, 2)} |")
+    lignes += ["", "Une paire incomplète comporte un code absent ou mal formé. Un code inconnu est absent de la "
+               "liste et un code ambigu y correspond à plusieurs communes. Les montants lisibles restent tous dans "
+               "les totaux. En cas de conflit ou d'ambiguïté, la base conserve les deux codes et laisse la clé "
+               "`beneficiaire` vide. Seul l'état `concordant` confirme la correspondance des deux codes.", "",
+               "Le [détail des conflits](subventions_conflits.csv) permet de retrouver chaque projet dans la copie "
+               "de la DGCL. Le numéro de ligne compte les enregistrements CSV à partir de 1 pour l'en-tête. "
+               "Ces écarts portent sur l'identité du bénéficiaire et ne prouvent aucune perte d'argent.", ""]
     dernier = exercices[-1]
-    lignes += ["", f"Les bénéficiaires de {dernier}, selon leur type dans la source :", "",
+    lignes += [f"Les bénéficiaires de {dernier}, selon leur type dans la source :", "",
                "| Type | Projets | Subventions |", "|---|---|---|"]
     for genre, (n, m) in sorted(par_type[dernier].items(), key=lambda e: -e[1][1]):
         lignes.append(f"| {genre} | {fr(n, 0)} | {millions(m)} |")
     lignes.append("")
-    return lignes
+    return lignes, conflits
+
+
+def ecrire_conflits(conflits):
+    """Toujours écrire l'en-tête, même quand les conflits d'une édition précédente sont résolus."""
+    champs = ["exercice", "fichier_id", "ligne_source", "dispositif", "nom_declare", "code_insee", "siren_selon_insee",
+              "nom_selon_insee", "siren", "insee_selon_siren", "nom_selon_siren", "intitule", "subvention_euros"]
+    ecrire(RAPPORT.with_name("subventions_conflits.csv"), champs, conflits,
+           cle=lambda l: (l["exercice"], l["ligne_source"]))
 
 
 def partie_versements(derniers):
@@ -3287,7 +3325,7 @@ COUVERTURE_ODAL = {
                   "publics locaux")}
 EPL_HORS_MDPH = [(EPL, lambda f: f.get("categorie_epl_abr") != MDPH_EPL)]
 # Les périmètres des autres normes qui décrivent un sous-secteur sans être rangés sous lui : l'État des lois de finances et
-# de ses comptes annuels, les ensembles des lois de financement de la sécurité sociale.
+# de ses comptes annuels, les ensembles des comptes de la sécurité sociale présentés au Parlement.
 AUTRES_PERIMETRES = {"S13111": ("ETAT_LF", "ETAT_CGE"), "S13112": ("OPERATEURS_ETAT",),
                      "S1314": ("ROBSS", "ROBSS_FSV", "SECU_LFSS")}
 
@@ -3387,8 +3425,8 @@ def partie_organismes(derniers, listes):
                   if annees_operateurs else "")
     sous_secteurs = [
         ("État (S13111)", "S13111", "l'État",
-         "l'État, d'après son budget voté (lois de finances initiales), son budget exécuté et ses comptes annuels (lois "
-         "de règlement et de résultats)"),
+         "l'État, d'après son budget voté (lois de finances initiales), son budget exécuté et ses comptes annuels "
+         "(projets de loi de règlement ou d'approbation des comptes)"),
         ("Organismes divers d'administration centrale (S13112)", "S13112",
          f"{fr(len(odac), 0)} (liste des ODAC, {annee_odac})" if odac else "—", f"aucun{operateurs}"),
         ("Collectivités locales (S13131)", "S13131",
@@ -3400,8 +3438,8 @@ def partie_organismes(derniers, listes):
                                        f"publics locaux ({selon_ofgl})"),
         ("Administrations de sécurité sociale (S1314)", "S1314",
          "pas de liste dans la documentation des comptes nationaux de l'Insee",
-         "aucune ; leurs ensembles d'après les lois de financement : régime général, régimes obligatoires de base, FSV, "
-         "CADES, FRR")]
+         "aucune unité individuelle. Les tableaux présentés au Parlement couvrent le régime général, les régimes "
+         "obligatoires de base, le FSV, la CADES et le FRR")]
     lignes += [f"| {nom} | {officiel} | {base} | "
                f"{sources_du_sous_secteur(derniers, perimetre, AUTRES_PERIMETRES.get(perimetre, ()))} |"
                for nom, perimetre, officiel, base in sous_secteurs] + [""]
@@ -3798,8 +3836,8 @@ def balances_retenues():
 
 def premieres_versions(derniers, perimetre, prefixe, unite):
     """{(concept sans son préfixe, période): ligne} : pour chaque chiffre d'un périmètre dans une unité, sa première
-    version publiée, celle de la loi d'approbation des comptes de l'exercice, et non celle qu'une loi suivante peut
-    donner en comparaison."""
+    version publiée dans le projet de loi d'approbation des comptes de l'exercice. Les exercices suivants peuvent
+    reprendre le même chiffre à titre de comparaison."""
     retenues = {}
     for l in derniers.values():
         if l["perimetre_id"] == perimetre and l["concept_id"].startswith(prefixe) and l["unite_id"] == unite:
@@ -3812,7 +3850,7 @@ def premieres_versions(derniers, perimetre, prefixe, unite):
 def balances_etat_controlees(derniers):
     """Pour chaque exercice, la balance inscrite la plus récente, et ce qu'elle donne : (exercice, inscription, comptes
     absents du plan comptable, somme des soldes, {indicateur d'engagements hors bilan: somme}, résultat, {ligne des
-    états financiers: (loi, marge, balance)})."""
+    états financiers: (projet, marge, balance)})."""
     fichiers = {f["id"]: f for f in lire("tables/fichiers.csv")}
     referentiel = lire("tables/indicateurs_balances_etat.csv")
     plans = [i for i in lire("tables/fichiers_balances_etat.csv") if i["contenu"] == "plan"]
@@ -3841,8 +3879,8 @@ def balances_etat_controlees(derniers):
 
 
 def ecart_etat(etats, concept):
-    """L'écart (loi − balance) d'une ligne des états financiers, quand il dépasse l'arrondi de la loi ; sinon zéro, ou
-    rien si la balance ne la donne pas."""
+    """L'écart (projet − balance) d'une ligne des états financiers, quand il dépasse l'arrondi du projet. Renvoie
+    zéro dans la marge d'arrondi ou None si la balance ne donne pas cette ligne."""
     if concept not in etats or etats[concept][2] is None:
         return None
     loi, marge, balance_ = etats[concept]
@@ -3859,9 +3897,9 @@ def sous(concept, total):
 
 
 def explication_ecart(concept, etats):
-    """Ce qui explique l'écart d'une ligne des états financiers entre la loi et la balance, quand le calcul le montre :
+    """Ce qui explique l'écart d'une ligne des états financiers entre le projet et la balance, quand le calcul le montre :
     le report des exercices antérieurs qui comprend le solde de l'exercice ; un reclassement entre les composantes d'un
-    total juste ; une compensation de créances et de dettes, qui réduit d'un même montant l'actif et le passif de la loi,
+    total juste ; une compensation de créances et de dettes, qui réduit d'un même montant l'actif et le passif du projet,
     et laisse la situation nette juste."""
     loi, marge, balance_ = etats[concept]
     if balance_ is None:
@@ -3869,7 +3907,7 @@ def explication_ecart(concept, etats):
     ecart = loi - balance_
     solde = etats.get("SOLDE_OPERATIONS_EXERCICE")
     if concept == "REPORT_EXERCICES_ANTERIEURS" and solde is not None and abs(ecart - solde[0]) <= marge + solde[1]:
-        return "la loi y ajoute le solde des opérations de l'exercice"
+        return "le projet y ajoute le solde des opérations de l'exercice"
     parent = PARENTS_ETAT.get(concept)
     if ecart_etat(etats, parent) == 0:
         return f"reclassement entre les composantes de {parent}, total juste"
@@ -3877,7 +3915,7 @@ def explication_ecart(concept, etats):
     if actif and passif and abs(actif - passif) <= 1 and (concept in ("ACTIF", "PASSIF") or sous(concept, "ACTIF")
                                                           or sous(concept, "PASSIF")):
         if abs(ecart - actif) <= 1:
-            return f"compensation de créances et de dettes : la loi a l'actif et le passif moindres de {fr(-actif, 1)} M€"
+            return f"la compensation de créances et de dettes réduit l'actif et le passif du projet de {fr(-actif, 1)} M€"
         if parent and ecart_etat(etats, parent) and abs(ecart_etat(etats, parent) - actif) <= 1:
             return f"reclassement entre les composantes de {parent}, qui porte la compensation"
     return ""
@@ -3911,12 +3949,12 @@ def partie_balances_etat(derniers):
         lignes.append(f"| {i} | " + " | ".join(fr(signe * e[4][i] / 10 ** 9, 1) if i in e[4] else "—"
                                                for e in exercices) + " |")
     comparees = [(e[0], concept, *v) for e in exercices for concept, v in e[6].items()]
-    # Une ligne que la balance n'alimente pas et que la loi donne nulle est égale.
+    # Une ligne que la balance n'alimente pas et que le projet donne nulle est égale.
     egales = [c for c in comparees if abs(c[2] - (c[4] or 0)) <= c[3] and (c[4] is not None or c[2] == 0)]
     lignes += ["", "Le bilan et le compte de résultat que donne chaque balance, par les indicateurs de synthèse que la DGFiP "
-               "rattache aux lignes des états financiers (tables/indicateurs_balances_etat.csv), contre ceux de la loi "
-               "d'approbation des comptes de l'exercice, ligne par ligne et total par total, en millions d'euros. Une "
-               "ligne de la loi est exacte au demi-million près ; la situation nette que donne la balance est l'actif "
+               "rattache aux lignes des états financiers (tables/indicateurs_balances_etat.csv), contre ceux du projet "
+               "de loi d'approbation des comptes de l'exercice, ligne par ligne et total par total, en millions d'euros. "
+               "Le projet arrondit les montants au million près. La situation nette que donne la balance est l'actif "
                f"moins le passif. {fr(len(comparees), 0)} lignes comparées, {fr(len(egales), 0)} égales à l'arrondi "
                f"près.", "",
                "| Exercice | Lignes comparées | Égales | Autres |", "|---|---|---|---|"]
@@ -3931,14 +3969,14 @@ def partie_balances_etat(derniers):
     autres = [c for c in autres if not (c[1].endswith("_BRUT") and (c[0], c[1].removesuffix("_BRUT")) in nets
                                         and abs(nets[(c[0], c[1].removesuffix("_BRUT"))] - (c[2] - (c[4] or 0))) <= 1)]
     if autres:
-        lignes += ["", "Lignes qui diffèrent, et ce qui l'explique quand le calcul le montre : le report des exercices "
-                   "antérieurs de la loi qui comprend le solde des opérations de l'exercice (le bilan y est présenté après "
-                   "son affectation) ; un reclassement entre les lignes d'un même total, que la loi donne alors égal à "
-                   "celui de la balance ; une compensation de créances et de dettes, quand l'actif et le passif de la loi "
-                   "sont moindres d'un même montant, la situation nette restant juste ; une ligne que la balance ne "
-                   "distingue pas. Le montant brut d'un actif n'est pas répété quand sa ligne nette porte le même écart.",
+        lignes += ["", "Le tableau explique les écarts quand le calcul le permet. Le projet peut inclure dans le report "
+                   "des exercices antérieurs le solde des opérations de l'exercice après affectation. Un reclassement "
+                   "entre les lignes d'un même total laisse ce total inchangé. Une compensation de créances et de "
+                   "dettes réduit l'actif et le passif d'un même montant sans modifier la situation nette. Enfin, la "
+                   "balance ne distingue pas toujours la ligne du projet. Le montant brut d'un actif n'est pas répété "
+                   "quand sa ligne nette porte le même écart.",
                    "",
-                   "| Exercice | Ligne | Loi | Balance | Écart (loi − balance) | Explication |",
+                   "| Exercice | Ligne | Projet de loi | Balance | Écart (projet − balance) | Explication |",
                    "|---|---|---|---|---|---|"]
         etats = {e[0]: e[6] for e in exercices}
         for exercice, concept, loi, _, balance_ in sorted(autres):
@@ -3946,24 +3984,24 @@ def partie_balances_etat(derniers):
                           f"{'—' if balance_ is None else fr(balance_, 1)} | "
                           f"{'—' if balance_ is None else fr(loi - balance_, 1, True)} | "
                           f"{explication_ecart(concept, etats[exercice])} |")
-    # Un exercice où la loi compte le solde de l'exercice dans la situation nette sans le porter sur aucune de ses lignes.
+    # Le projet peut inclure le solde de l'exercice dans la situation nette sans le faire figurer dans le détail.
     for exercice, *_, etats in exercices:
         lignes_sn = [etats[c][0] for c in COMPOSITIONS_ETAT_SITUATION if c in etats]
         if "SITUATION_NETTE" in etats and "SOLDE_OPERATIONS_EXERCICE" in etats and lignes_sn:
             reste = etats["SITUATION_NETTE"][0] - sum(lignes_sn)
             solde = etats["SOLDE_OPERATIONS_EXERCICE"][0]
             if abs(reste) > len(lignes_sn) and abs(reste - solde) <= len(lignes_sn) + 1:
-                lignes += ["", f"En {exercice}, la situation nette de la loi comprend le solde des opérations de "
-                           f"l'exercice ({fr(solde, 0, True)} M€) sans qu'aucune de ses lignes le porte : la balance, "
-                           f"dont la situation nette (l'actif moins le passif) est celle de la loi, le laisse dans les "
-                           f"comptes de charges et de produits, et la somme des lignes de la loi s'écarte de son total "
-                           f"d'autant (section 1)."]
+                lignes += ["", f"En {exercice}, la situation nette du projet comprend le solde des opérations de "
+                           f"l'exercice ({fr(solde, 0, True)} M€) sans qu'aucune de ses lignes le porte. La balance "
+                           f"donne la même situation nette (l'actif moins le passif) mais laisse ce solde dans les "
+                           f"comptes de charges et de produits. La somme des lignes du projet s'écarte donc de son "
+                           f"total d'autant (section 1)."]
     lignes.append("")
     return lignes
 
 
 # 15. Dette négociable de l'État. L'encours que l'Insee reprend de l'Agence France Trésor, contre les variations que
-# l'Insee publie avec lui, le tableau de financement des lois d'approbation des comptes et les titres négociables de la
+# l'Insee publie avec lui, le tableau de financement des projets d'approbation des comptes et les titres de la
 # balance de l'État, que la DGFiP détaille par indicateur : le nominal des titres, le différentiel d'indexation des
 # titres indexés sur l'inflation, et des intérêts, que l'encours ne compte pas. Un indicateur de détail que
 # DETAILS_TITRES ne classe pas est signalé dans le rapport.
@@ -4074,9 +4112,10 @@ def partie_dette_negociable(derniers):
         return float(sum((v for k, v in titres[exercice].items() if DETAILS_TITRES.get(code_detail(k)) in classes),
                          decimal.Decimal(0)))
 
-    lignes += ["Le tableau de financement de l'État, dans la loi d'approbation des comptes de chaque année, en milliards "
-               "d'euros : la variation de l'encours à court terme d'une fin d'année à l'autre, contre la variation nette "
-               "des titres à court terme ; celle de l'encours à moyen et long terme, contre les émissions nettes des "
+    lignes += ["Le tableau de financement de l'État figure dans le projet de loi d'approbation des comptes de chaque "
+               "année. Le contrôle compare, en milliards d'euros, la variation de l'encours à court terme d'une fin "
+               "d'année à l'autre à la variation nette "
+               "des titres à court terme et celle de l'encours à moyen et long terme aux émissions nettes des "
                "rachats moins les amortissements. L'écart de celle-ci est la revalorisation des titres indexés sur "
                "l'inflation : l'encours compte leur supplément d'indexation, que les émissions et les amortissements du "
                "tableau ne comptent pas, sauf les suppléments versés à l'échéance des titres, qu'il range dans les "
@@ -4175,7 +4214,7 @@ def partie_dette_negociable(derniers):
                        "l'Insee ni la balance n'en donnent la cause.")
     lignes.append("")
     if bilans:
-        lignes += ["Les titres négociables du bilan de la loi d'approbation des comptes (sa première version publiée), "
+        lignes += ["Les titres négociables du premier bilan publié dans le projet de loi d'approbation des comptes, "
                    "contre l'encours et les intérêts que la balance range avec les titres, en millions d'euros :", "",
                    "| Exercice | Titres négociables du bilan | Encours | Différence | Intérêts (balance) | Reste |",
                    "|---|---|---|---|---|---|"]
@@ -4287,7 +4326,7 @@ def partie_protection_sociale(derniers):
 
 
 # 17. Budget voté et budget exécuté. Les crédits qu'ouvre la loi de finances initiale de chaque année (états B, C et D)
-# contre ce que constate la loi d'approbation des comptes de la même année : dépenses et autorisations d'engagement
+# contre ce que présente le projet de loi d'approbation des comptes de la même année : dépenses et autorisations d'engagement
 # consommées (articles 4 à 6). La section 2 vérifie que chaque mission votée égale la somme de ses programmes, et chaque
 # total celle de ses missions. Une mission se rapproche de son exécution par son identifiant, formé de son libellé.
 VOTE_EXECUTE = {"BG": ("Budget général", "LOLF.BG_DEPENSES_BRUTES", "LOLF.BG_AE_CONSOMMEES"),
@@ -4312,10 +4351,10 @@ def partie_budget_vote(derniers):
             votes[k] = valeur(l)[0]
             continue
         if l["source_id"].startswith(_LOI[:-1]) and l["fonction_id"]:
-            # Les missions et les comptes que la loi d'approbation des comptes arrête, quelle que soit la grandeur.
+            # Les missions et les comptes cités dans le projet d'approbation, quelle que soit la grandeur.
             arretees[(l["concept_id"].split(".")[1].split("_")[0], l["periode"])].add(l["fonction_id"])
         if l["concept_id"] in concepts_executes and l["source_id"].startswith(_LOI[:-1]):
-            # La loi d'approbation des comptes de l'exercice, et non une loi suivante qui le rappellerait.
+            # Le premier projet publié pour l'exercice prime sur les rappels des projets suivants.
             if k not in executes or l["version"] < executes[k]["version"]:
                 executes[k] = l
     executes = {k: valeur(l)[0] for k, l in executes.items()}
@@ -4328,7 +4367,7 @@ def partie_budget_vote(derniers):
     ecart = lambda a, b: "—" if a is None or b is None else signe_arrondi((b - a) / 1e9, 1)
     lignes = ["## 17. Budget voté et budget exécuté", "",
               f"Les crédits qu'ouvre la loi de finances initiale de chaque année, de {annees[0]} à {annees[-1]} (états B, C "
-              f"et D), contre ce que constate la loi d'approbation des comptes de la même année : les dépenses, fonds de "
+              f"et D), contre ce que présente le projet de loi d'approbation des comptes de la même année : les dépenses, fonds de "
               f"concours compris, et les autorisations d'engagement consommées (articles 4 à 6). L'écart vient des lois de "
               f"finances rectificatives, que la section 21 ajoute aux crédits votés, des décrets d'avance, de virement, de "
               f"transfert et d'annulation, des reports de crédits de l'année précédente, des fonds de concours et des "
@@ -4351,10 +4390,9 @@ def partie_budget_vote(derniers):
     for a in annees:
         lignes.append(f"| {a} | " + " | ".join(f"{md(v(f'LOLF.{c}_CP_LFI', a))} | {md(e(VOTE_EXECUTE[c][1], a))}"
                                               for c in ("BA", "CAS", "CCF")) + " |")
-    # Les missions (et les budgets annexes, les comptes) votées contre celles que la loi de la même année arrête : une
-    # mission est votée si la loi de finances lui ouvre des autorisations d'engagement ou des crédits de paiement, arrêtée
-    # si la loi d'approbation des comptes lui donne un montant, consommé, ouvert, annulé ou, pour un compte, une recette
-    # ou un solde.
+    # Une mission, un budget annexe ou un compte apparaît au vote si la loi de finances lui ouvre des autorisations
+    # d'engagement ou des crédits de paiement. Il apparaît à l'exécution si le projet d'approbation des comptes
+    # donne un montant consommé, ouvert ou annulé, ou encore, pour un compte, une recette ou un solde.
     sans_vis_a_vis, rapprochees, comptees, ecarts = [], 0, 0, []
     programmes_votes, programmes_rapproches = 0, 0
     for a in annees:
@@ -4385,8 +4423,8 @@ def partie_budget_vote(derniers):
     for a, nom, f, quoi, ae, cp in sans_vis_a_vis:
         if quoi == "votée seule" and not ae and not cp:
             nulles[libelles[f]].append(a)
-    # Les années où la loi d'approbation des comptes ne donne aucun montant à la mission des dotations, et celles où
-    # elle lui constate une dépense ou une consommation.
+    # Les années où le projet d'approbation des comptes ne donne aucun montant pour la mission des dotations,
+    # et celles où il indique une dépense ou une consommation.
     dotations_seules = sorted({a for a, nom, f, quoi, ae, cp in sans_vis_a_vis
                                if f in DOTATIONS and quoi == "votée seule" and (ae or cp)})
     depensees = sorted({p for (k, f, p), x in executes.items() if f in DOTATIONS and x})
@@ -4394,18 +4432,18 @@ def partie_budget_vote(derniers):
               if not (s[3] == "votée seule" and ((not s[4] and not s[5]) or s[2] in DOTATIONS))]
     millions = lambda x: "—" if x is None else fr(x / 1e6, 1)
     lignes += ["", f"Missions, budgets annexes et comptes : {fr(rapprochees, 0)} des {fr(comptees, 0)} missions votées se "
-               f"retrouvent, sous le même identifiant, dans la loi d'approbation des comptes de l'année, et "
+               f"retrouvent, sous le même identifiant, dans le projet de loi d'approbation des comptes de l'année, et "
                f"{fr(programmes_rapproches, 0)} des {fr(programmes_votes, 0)} programmes votés. "
                + ("Les missions votées sans aucun crédit n'ont rien à exécuter : "
                   + " ; ".join(f"{libelle} ({plage(a)})" for libelle, a in sorted(nulles.items())) + ". " if nulles else "")
                + "Les crédits des missions « Provisions », puis « Crédits non répartis », n'ont pas d'exécution propre : "
                "un décret les répartit en cours d'année entre les programmes des autres missions (article 11 de la loi "
-               "organique relative aux lois de finances), et la loi d'approbation des comptes "
-               + (f"n'y constate de dépense qu'en {plage(depensees)}" if depensees else "n'y constate aucune dépense")
-               + (f" ; en {plage(dotations_seules)}, elle ne leur donne aucun montant" if dotations_seules else "")
-               + ". Les autres missions sans vis-à-vis, votées sans que la loi d'approbation des comptes leur donne de "
-               "montant sous le même identifiant (« votée seule ») ou l'inverse (« exécutée seule »), avec leurs crédits "
-               "votés ou ce que cette loi en constate de consommé, en millions d'euros :", "",
+               "organique relative aux lois de finances). Le projet de loi d'approbation des comptes "
+               + (f"n'y indique de dépense qu'en {plage(depensees)}" if depensees else "n'y indique aucune dépense")
+               + (f". En {plage(dotations_seules)}, il ne leur donne aucun montant" if dotations_seules else "")
+               + ". Les autres missions sans vis-à-vis figurent sous le même identifiant dans un seul texte, soit la "
+               "loi de finances initiale (« votée seule »), soit le projet d'approbation des comptes (« exécutée seule »). "
+               "Le tableau donne leurs crédits votés ou les montants consommés, en millions d'euros.", "",
                "| Année | Catégorie | Mission ou compte | Rapprochement | Autorisations d'engagement | Crédits de paiement "
                "ou dépenses |", "|---|---|---|---|---|---|"]
     lignes += [f"| {a} | {nom} | {libelles[f]} | {quoi} | {millions(ae)} | {millions(cp)} |"
@@ -4420,7 +4458,7 @@ def partie_budget_vote(derniers):
 
 
 # 18. Recettes votées et solde voté. Les recettes qu'évalue la loi de finances initiale de chaque année (état A) et
-# les soldes que fixe son article d'équilibre, contre ceux que constate la loi d'approbation des comptes de la même
+# les soldes que fixe son article d'équilibre, contre ceux que présente le projet de loi d'approbation des comptes de la même
 # année (article 1er, et articles 5 et 6 pour chaque budget annexe et compte spécial).
 RECETTES_VOTEES = (("Recettes fiscales nettes : votées | exécutées", "LOLF.BG_RECETTES_FISCALES_NETTES"),
                    ("Recettes non fiscales : votées | exécutées", "LOLF.BG_RECETTES_NON_FISCALES"),
@@ -4441,7 +4479,7 @@ def partie_recettes_votees(derniers):
             if k not in votes or valeur(l)[1] < valeur(votes[k])[1]:
                 votes[k] = l  # le montant le plus précis, quand deux tableaux le donnent
         elif l["source_id"].startswith(_LOI[:-1]):
-            # La loi d'approbation des comptes de l'exercice, et non une loi suivante qui le rappellerait.
+            # Le premier projet publié pour l'exercice prime sur les rappels des projets suivants.
             if k not in executes or l["version"] < executes[k]["version"]:
                 executes[k] = l
     v = lambda c, a, f="": valeur(votes[(c + "_LFI", f, a)])[0] if (c + "_LFI", f, a) in votes else None
@@ -4453,7 +4491,7 @@ def partie_recettes_votees(derniers):
     ecart = lambda a, b: "—" if a is None or b is None else signe_arrondi((b - a) / 1e9, 1)
     lignes = ["## 18. Recettes votées et solde voté", "",
               f"Les recettes qu'évalue la loi de finances initiale de chaque année, de {annees[0]} à {annees[-1]} (état A), "
-              f"et les soldes que fixe son article d'équilibre, contre ce que constate la loi d'approbation des comptes "
+              f"et les soldes que fixe son article d'équilibre, contre ce que présente le projet de loi d'approbation des comptes "
               f"de la même année. Une évaluation de recettes n'est pas un plafond : l'écart vient de la conjoncture, des "
               f"mesures votées en cours d'année et de la prévision elle-même. Les recettes fiscales sont nettes des "
               f"remboursements et dégrèvements ; jusqu'à la loi pour 2022, l'état A les évalue brutes, et le tableau de "
@@ -4467,7 +4505,7 @@ def partie_recettes_votees(derniers):
         lignes.append(f"| {a} | " + " | ".join(f"{md(v(c, a))} | {md(e(c, a))} | {ecart(v(c, a), e(c, a))}"
                                               for _, c in RECETTES_VOTEES) + " |")
     lignes += ["", "Soldes, en milliards d'euros ; jusqu'aux comptes de 2012, le solde général exécuté est le solde "
-               "d'exécution des lois de finances, que la loi arrête hors budgets annexes, presque toujours équilibrés :",
+               "d'exécution des lois de finances, présenté hors budgets annexes, presque toujours équilibrés :",
                "", "| Année | Solde du budget général : voté | exécuté | Écart | Solde général : voté | exécuté | Écart |",
                "|---|---|---|---|---|---|---|"]
     for a in annees:
@@ -4483,9 +4521,8 @@ def partie_recettes_votees(derniers):
                "|---|" + "---|---|" * len(COMPTES_VOTES)]
     for a in annees:
         lignes.append(f"| {a} | " + " | ".join(f"{md(v(c, a))} | {md(e(c, a))}" for _, c, _ in COMPTES_VOTES) + " |")
-    # Compte par compte, pour les années dont les comptes sont arrêtés : les recettes de chaque budget annexe (hors
-    # fonds de concours) et de chaque compte spécial, sous l'identifiant que leur donnent les lois d'approbation des
-    # comptes.
+    # Pour les années dont l'exécution est publiée, les recettes de chaque budget annexe (hors fonds de concours)
+    # et de chaque compte spécial, sous l'identifiant utilisé pour le projet de loi d'approbation des comptes.
     arretees = [a for a in annees if e("LOLF.RESULTAT_BUDGETAIRE", a) is not None
                 or e("LOLF.RESULTAT_EXECUTION", a) is not None]
     libelles = {f["id"]: f["libelle"] for f in lire("tables/fonctions.csv")}
@@ -4505,8 +4542,8 @@ def partie_recettes_votees(derniers):
     autres = [f"« {compte} » ({plage([a for a, _ in l])}{', évaluées à zéro' if not any(x for _, x in l) else ''})"
               for compte, l in sorted(absents.items(), key=lambda t: (-len(t[1]), t[0]))]
     lignes += ["", f"Compte par compte : {fr(len(ecarts), 0)} des {fr(comptes, 0)} recettes de budgets annexes et de comptes "
-               f"spéciaux votées pour les années dont les comptes sont arrêtés, de {arretees[0]} à {arretees[-1]}, se "
-               f"retrouvent, sous le même identifiant, dans la loi d'approbation des comptes de l'année."
+               f"spéciaux votées pour les années dont l'exécution est publiée, de {arretees[0]} à {arretees[-1]}, se "
+               f"retrouvent, sous le même identifiant, dans le projet de loi d'approbation des comptes de l'année."
                + (f" Les {fr(comptes - len(ecarts), 0)} autres n'y ont pas de recettes sous cet identifiant : "
                   f"{', '.join(autres[:-1]) + ' et ' if len(autres) > 1 else ''}{autres[-1]}." if autres else "")
                + f" Les {GRANDS_ECARTS_RECETTES} plus grands écarts entre les recettes d'un compte et leur évaluation, "
@@ -4519,7 +4556,7 @@ def partie_recettes_votees(derniers):
 
 
 # 19. Financement voté. Le tableau de financement de l'article d'équilibre de chaque loi de finances initiale et le
-# plafond de la variation de la dette négociable à plus d'un an, contre le tableau de financement que constate la loi
+# plafond de la variation de la dette négociable à plus d'un an, contre le tableau de financement du projet de loi
 # d'approbation des comptes de la même année (article 2).
 def amortissement_nominal(x):
     """L'amortissement du nominal de la dette à moyen et long termes d'un tableau de financement (concept → montant) :
@@ -4542,7 +4579,7 @@ def partie_financement_vote(derniers):
         if l["concept_id"].endswith("_LFI"):
             votes[l["periode"]][l["concept_id"].removesuffix("_LFI")] = valeur(l)[0]
         elif l["source_id"].startswith(_LOI[:-1]):
-            # La loi d'approbation des comptes de l'exercice, et non une loi suivante qui le rappellerait.
+            # Le premier projet publié pour l'exercice prime sur les rappels des projets suivants.
             k = (l["concept_id"], l["periode"])
             if k not in versions or l["version"] < versions[k]:
                 versions[k] = l["version"]
@@ -4556,8 +4593,8 @@ def partie_financement_vote(derniers):
     lignes = ["## 19. Financement voté", "",
               f"Le tableau de financement que prévoit l'article d'équilibre de la loi de finances initiale de chaque année, "
               f"de {annees[0]} à {annees[-1]}, et le plafond qu'elle fixe à la variation nette, appréciée en fin d'année, de "
-              f"la dette négociable de l'État d'une durée supérieure à un an, contre le tableau de financement que constate "
-              f"la loi d'approbation des comptes de la même année. La variation de la dette est, pour l'un et l'autre, les "
+              f"la dette négociable de l'État d'une durée supérieure à un an, contre le tableau de financement du projet "
+              f"de loi d'approbation des comptes de la même année. La variation de la dette est, pour l'un et l'autre, les "
               f"émissions de dette à moyen et long termes, nettes des rachats, moins l'amortissement du nominal de cette "
               f"dette. L'import vérifie que le tableau voté s'additionne, que son déficit est l'opposé du solde général de "
               f"l'article d'équilibre, et que le plafond égale la variation qu'il prévoit. Les lois de finances "
@@ -4577,7 +4614,7 @@ def partie_financement_vote(derniers):
                       f"{md(v.get('LOLF.EMISSIONS_DETTE_MLT'))} | {md(e.get('LOLF.EMISSIONS_DETTE_MLT'))} | {md(plafond)} | "
                       f"{md(constatee)} |")
     executees = [a for a in annees if variation(executes.get(a, {})) is not None]
-    lignes += ["", f"Sur les {fr(len(executees), 0)} années dont les comptes sont arrêtés, la variation exécutée dépasse le "
+    lignes += ["", f"Sur les {fr(len(executees), 0)} années dont l'exécution est publiée, la variation exécutée dépasse le "
                f"plafond de la loi de finances initiale en {fr(len(au_dessus), 0)} : "
                f"{', '.join(au_dessus[:-1]) + ' et ' if len(au_dessus) > 1 else ''}{au_dessus[-1] if au_dessus else ''}. "
                f"La base ne dit pas si le plafond en vigueur en fin d'année, celui de la dernière loi de finances de "
@@ -4587,7 +4624,7 @@ def partie_financement_vote(derniers):
 
 # 20. Plafonds d'emplois votés : celui des emplois de l'État que fixe l'article d'équilibre de chaque loi de finances
 # initiale, sa répartition par ministère et par budget annexe, et ceux des opérateurs, des établissements à autonomie
-# financière et des autorités publiques indépendantes. La loi d'approbation des comptes ne constate pas d'emplois.
+# financière et des autorités publiques indépendantes. Pour les emplois consommés, voir la section 22.
 EMPLOIS_VOTES = ("LOLF.PLAFOND_EMPLOIS_LFI", "LOLF.BG_PLAFOND_EMPLOIS_LFI", "LOLF.BA_PLAFOND_EMPLOIS_LFI",
                  "LOLF.OPERATEURS_PLAFOND_EMPLOIS_LFI", "LOLF.EAF_PLAFOND_EMPLOIS_LFI", "LOLF.API_PLAFOND_EMPLOIS_LFI")
 
@@ -4613,8 +4650,9 @@ def partie_emplois_votes(derniers):
               f"autonomie financière en équivalents temps plein (ETP), et ceux des opérateurs en ETP jusqu'à la loi pour "
               f"2014, en ETPT depuis. L'import vérifie chaque tableau contre ses lignes et contre la phrase qui l'annonce, "
               f"et la section 2 refait ces sommes ; les lois de finances rectificatives les modifient en cours d'année "
-              f"(section 21). La loi d'approbation des comptes ne constate pas d'emplois : la section 22 compare ces "
-              f"plafonds aux emplois consommés que donnent la Cour des comptes et la DGAFP.", "",
+              f"(section 21). Les projets de loi d'approbation des comptes ne donnent pas les emplois consommés. "
+              f"La section 22 compare ces plafonds aux emplois que publient la Cour des comptes, la direction du "
+              f"budget et la DGAFP.", "",
               "| Année | État (article d'équilibre) | Budget général | Budgets annexes | Opérateurs (ETP) | Opérateurs (ETPT) "
               "| Établissements à autonomie financière (ETP) | Autorités publiques indépendantes |",
               "|---|---|---|---|---|---|---|---|"]
@@ -4633,7 +4671,7 @@ def partie_emplois_votes(derniers):
 
 
 # 21. Lois de finances rectificatives. Les crédits qu'ouvre et qu'annule chacune, ajoutés à ceux de la loi de finances
-# initiale de l'année, contre les dépenses et les engagements que constate la loi d'approbation des comptes.
+# initiale de l'année, contre les dépenses et les engagements que présente le projet de loi d'approbation des comptes.
 CATEGORIES_LFR = (("BG", "Budget général"), ("BA", "Budgets annexes"), ("CAS", "Comptes d'affectation spéciale"),
                   ("CCF", "Comptes de concours financiers"))
 GRANDS_MOUVEMENTS = 15  # missions du budget général citées pour les crédits qu'une loi leur ouvre ou leur annule
@@ -4678,7 +4716,7 @@ def partie_lfr(derniers):
               f"que le total de chaque état égale ce qu'ouvrent et annulent les articles de la loi, et la section 2 "
               f"refait les sommes des missions et des programmes. Les crédits votés de l'année sont ceux de la loi de "
               f"finances initiale (section 17), plus les ouvertures et moins les annulations de ces lois ; l'écart qui "
-              f"reste avec les dépenses que constate la loi d'approbation des comptes vient des décrets d'avance et "
+              f"reste avec les dépenses que présente le projet de loi d'approbation des comptes vient des décrets d'avance et "
               f"d'annulation, des reports de crédits de l'année précédente, des fonds de concours et des crédits restés "
               f"sans emploi, que la base ne lit pas encore.", "",
               "Lois de chaque année : " + " ; ".join(
@@ -4706,8 +4744,8 @@ def partie_lfr(derniers):
         lignes.append(f"| {a} | " + " | ".join(f"{mio(g(f'LOLF.{c}_CP_LFR_OUVERTURES', a))} | "
                                               f"{mio(g(f'LOLF.{c}_CP_LFR_ANNULATIONS', a))}"
                                               for c, _ in CATEGORIES_LFR[1:]) + " |")
-    # Les missions et les programmes de ces lois contre ceux de la loi de finances initiale et de la loi d'approbation
-    # des comptes de la même année.
+    # Les missions et les programmes de ces lois contre ceux de la loi de finances initiale et du projet de loi
+    # d'approbation des comptes de la même année.
     connus = collections.defaultdict(set)
     for (c, f, a) in list(lfi) + list(executes):
         connus[a].add(f)
@@ -4718,8 +4756,8 @@ def partie_lfr(derniers):
     seules = sorted((a, f) for f, a in fonctions if f not in connus[a])
     lignes += ["", f"Missions et programmes : {fr(len(fonctions) - len(seules), 0)} des {fr(len(fonctions), 0)} missions, "
                f"budgets annexes, comptes et programmes que dotent ou annulent ces lois, année par année, se retrouvent "
-               f"sous le même identifiant dans la loi de finances initiale ou dans la loi d'approbation des comptes de "
-               f"l'année. Les autres, souvent des programmes que ces lois créent :", "",
+               f"sous le même identifiant dans la loi de finances initiale ou le projet de loi d'approbation des comptes "
+               f"de l'année. Les autres sont souvent des programmes créés par les lois rectificatives.", "",
                "| Année | Mission ou programme |", "|---|---|"]
     lignes += [f"| {a} | {libelles[f]}" + (f" ({libelles[parents[f]]})" if parents.get(f) else "") + " |"
                for a, f in seules]
@@ -5175,7 +5213,7 @@ def partie_emplois_consommes(derniers):
               "la direction du budget les publie avec les données des projets de loi de règlement pour 2019 et 2020 "
               "(synthèse des rapports annuels de performances), pour le budget général et les budgets annexes, et pour "
               "2018 tels que les reprend la synthèse de 2019 (marqués « rappel ») ; et tels que la DGAFP les reprend "
-              "des lois de règlement et des rapports annuels de performances dans son rapport annuel de l'année "
+              "des textes de règlement et des rapports annuels de performances dans son rapport annuel de l'année "
               "suivante, pour 2006, 2007, 2010, 2011, 2016, 2017 et depuis 2021, pour l'État, le budget général et "
               "les budgets annexes (2006 : le rappel qu'en donne l'édition 2007-2008). Chacun se "
               "compare au plafond de même champ, celui de l'article d'équilibre ou la ligne « I. Budget général » ou "
@@ -5395,7 +5433,7 @@ def partie_depenses_fiscales(derniers):
               "budgétaire) : la somme ci-dessous est celle des seules dépenses chiffrées, année par année. Elle est "
               "inférieure au total que le tome annonce pour les années de prévision, où il reprend le dernier montant "
               "connu d'une dépense qu'il ne chiffre pas ; ce total annoncé n'est pas lu. Les recettes "
-              "fiscales nettes du budget général sont celles que constate la loi d'approbation des comptes de l'année "
+              "fiscales nettes du budget général sont celles que présente le projet de loi d'approbation des comptes de l'année "
               "(section 18) : le rapport des deux n'est qu'un ordre de grandeur, une dépense fiscale n'étant pas une "
               "recette perdue à comportement inchangé, et certaines portant sur des impôts locaux ou affectés.", "",
               "| Projet de loi de finances | Année | Statut | Dépenses chiffrées | Somme (Md€) | Recettes fiscales nettes "
@@ -5635,7 +5673,7 @@ def partie_niches_sociales(derniers):
             cases = [fr(float(l["valeur"]), 1) + (" p" if l["statut"] == "prevision" else "") if l else "—"
                      for l in (totaux.get((annee, concept), {}).get(s) for s in sources)]
             lignes.append(f"| {annee} | {nom} | " + " | ".join(cases) + " |")
-    # Face aux recettes des régimes obligatoires de base que constatent les lois.
+    # Face aux recettes des régimes obligatoires de base présentées au Parlement.
     recettes = {}
     for l in derniers.values():
         if l["concept_id"] == "COMPTES_SECU.RECETTES" and l["perimetre_id"] == "ROBSS" and not l["fonction_id"] \
@@ -5645,8 +5683,9 @@ def partie_niches_sociales(derniers):
     communes = sorted(set(realises) & set(recettes))
     if communes:
         lignes += ["", "Le coût réalisé des allègements généraux et des exonérations ciblées, d'après la première "
-                   "édition qui le donne, face aux recettes des régimes obligatoires de base que la base lit dans les "
-                   "lois de financement et d'approbation des comptes de la sécurité sociale, en milliards d'euros. Le "
+                   "édition qui le donne, face aux recettes des régimes obligatoires de base selon les lois de "
+                   "financement et les projets de loi d'approbation des comptes de la sécurité sociale, en milliards "
+                   "d'euros. Le "
                    "rapport n'est qu'un ordre de grandeur : les mesures compensées par l'État sont déjà dans ces "
                    "recettes, par leur compensation.", "",
                    "| Année | Coût réalisé | Édition | Recettes des régimes de base | Coût / recettes |",
@@ -6185,7 +6224,9 @@ def rediger_rapport(derniers, listes):
               "sur la source, pas une erreur d'enregistrement : chaque chiffre a été relu dans sa copie archivée.", ""]
     lignes += partie_sources(derniers) + partie_sommes(derniers) + partie_ventilations(derniers)
     lignes += partie_additivite(derniers) + partie_passerelles(derniers) + partie_ratios(derniers)
-    lignes += partie_concordances(derniers) + partie_collectivites(derniers, listes) + partie_organismes(derniers, listes)
+    lignes += partie_concordances(derniers) + partie_collectivites(derniers, listes)
+    dotations, conflits = partie_subventions(listes)
+    lignes += dotations + partie_organismes(derniers, listes)
     lignes += partie_comptes_individuels(listes) + partie_balances_etat(derniers) + partie_dette_negociable(derniers)
     lignes += partie_protection_sociale(derniers) + partie_budget_vote(derniers) + partie_recettes_votees(derniers)
     lignes += partie_financement_vote(derniers) + partie_emplois_votes(derniers) + partie_lfr(derniers)
@@ -6194,6 +6235,7 @@ def rediger_rapport(derniers, listes):
     lignes += partie_depenses_fiscales(derniers) + partie_niches_sociales(derniers)
     lignes += partie_engagements_hors_bilan(derniers) + partie_balances_collectivites()
     RAPPORT.parent.mkdir(exist_ok=True)
+    ecrire_conflits(conflits)
     RAPPORT.write_text("\n".join(lignes).rstrip("\n") + "\n", encoding="utf-8")
     print(f"écrit : {RAPPORT.relative_to(RACINE)}")
 
