@@ -1,80 +1,86 @@
 # Synthèse des comptes publics de la France
 
-Fichier généré par `outils/synthetiser.py` à partir de la base : ne pas le modifier à la main.
+La synthèse présente uniquement les **recettes et dépenses constatées** et les soldes correspondants pour des exercices clos. Les comptes provisoires et semi-définitifs portent sur des années terminées. Les organismes qui les publient peuvent encore les réviser.
 
-Les tableaux reprennent les chiffres publiés dans la version archivée la plus récente de chaque source, arrondis à l'affichage. Les parts en % d'un total, les écarts et les soldes de contrôle sont calculés à partir des chiffres publiés. Un déficit s'écrit avec le signe « − ». Pour relire un chiffre dans sa source, le chercher dans la table de la source citée sous chaque tableau (`base/tables/chiffres/<producteur>/<tableau>.csv`), qui donne son emplacement exact dans la copie archivée.
+Les [prévisions budgétaires](archives/PREVISIONS.md) sont conservées dans les archives. La [dette, le PIB, les effectifs et l'inventaire de la base](annexes/INDICATEURS.md) figurent en annexe.
+
+Les montants sont arrondis à l'affichage. Le signe « − » indique un déficit dans la colonne du solde. Un tiret « — » indique une donnée indisponible.
 
 ## L'essentiel en 2025
 
-L'ensemble des administrations publiques : l'État, les organismes qui en dépendent, les collectivités locales et la sécurité sociale, au sens des comptes nationaux (SEC 2010).
+Les comptes nationaux (SEC 2010) regroupent ici l'État, les organismes qui en dépendent, les collectivités locales et la sécurité sociale.
 
 | | Milliards d'euros | % du PIB |
 |---|---:|---:|
 | Dépenses | 1 714,1 | 57,3 |
 | Recettes | 1 562,5 | 52,2 |
 | Solde (un déficit est négatif) | −151,6 | −5,1 |
-| Dette au sens de Maastricht, en fin d'année | 3 460,1 | 115,7 |
 | Prélèvements obligatoires, y compris ceux que perçoit l'Union européenne | 1 305,1 | 43,6 |
-| Produit intérieur brut | 2 991,1 | |
 
 Les comptes de 2025 sont provisoires.
 
-Sources : Insee, tableau 3.101 (`insee.t3101`, version du 2026-07-28) ; Insee, tableau 3.106 (`insee.t3106`, version du 2026-08-10) ; Insee, tableau 3.215 (`insee.t3215`, version du 2026-08-10) ; Insee, tableau 3.216 (`insee.t3216`, version du 2026-05-10).
+**Sources**
 
-## De 1978 à 2025
+- Insee, tableau 3.106 (`insee.t3106`, version du 2026-08-10)
+- Insee, tableau 3.215 (`insee.t3215`, version du 2026-08-10)
+- Insee, tableau 3.216 (`insee.t3216`, version du 2026-05-10)
 
-Les mêmes grandeurs, année par année, en milliards d'euros courants et en % du PIB.
+## Comptes publics de 1978 à 2025
 
-| Année | Dépenses | % du PIB | Recettes | % du PIB | Solde | % du PIB | Dette | % du PIB |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1978 | 161,5 | 46,8 | 155,2 | 45,0 | −6,3 | −1,8 | 74,5 | 21,6 |
-| 1979 | 185,6 | 47,1 | 183,7 | 46,6 | −1,9 | −0,5 | 85,1 | 21,6 |
-| 1980 | 215,0 | 48,0 | 213,0 | 47,6 | −1,9 | −0,4 | 95,3 | 21,3 |
-| 1981 | 255,7 | 50,7 | 243,4 | 48,2 | −12,3 | −2,4 | 114,3 | 22,6 |
-| 1982 | 301,4 | 52,0 | 284,8 | 49,2 | −16,6 | −2,9 | 151,8 | 26,2 |
-| 1983 | 338,0 | 52,6 | 321,5 | 50,0 | −16,5 | −2,6 | 178,3 | 27,7 |
-| 1984 | 374,7 | 53,6 | 355,4 | 50,8 | −19,3 | −2,8 | 211,2 | 30,2 |
-| 1985 | 406,1 | 54,2 | 383,6 | 51,2 | −22,5 | −3,0 | 238,8 | 31,9 |
-| 1986 | 431,3 | 53,4 | 405,3 | 50,2 | −26,0 | −3,2 | 261,7 | 32,4 |
-| 1987 | 448,1 | 52,8 | 430,9 | 50,8 | −17,2 | −2,0 | 295,0 | 34,8 |
-| 1988 | 477,6 | 52,0 | 453,9 | 49,4 | −23,7 | −2,6 | 318,2 | 34,7 |
-| 1989 | 503,2 | 50,9 | 485,4 | 49,1 | −17,8 | −1,8 | 351,3 | 35,5 |
-| 1990 | 538,8 | 51,6 | 513,2 | 49,2 | −25,6 | −2,5 | 384,1 | 36,8 |
-| 1991 | 570,9 | 52,7 | 539,6 | 49,8 | −31,3 | −2,9 | 409,0 | 37,8 |
-| 1992 | 605,7 | 54,0 | 553,6 | 49,4 | −52,0 | −4,6 | 467,7 | 41,7 |
-| 1993 | 641,6 | 56,5 | 569,0 | 50,1 | −72,6 | −6,4 | 546,5 | 48,2 |
-| 1994 | 655,4 | 55,9 | 591,5 | 50,4 | −64,0 | −5,5 | 605,0 | 51,6 |
-| 1995 | 680,4 | 56,1 | 618,3 | 50,9 | −62,0 | −5,1 | 701,6 | 57,8 |
-| 1996 | 698,5 | 56,0 | 649,9 | 52,1 | −48,6 | −3,9 | 755,6 | 60,6 |
-| 1997 | 716,6 | 55,6 | 668,8 | 51,9 | −47,9 | −3,7 | 799,4 | 62,0 |
-| 1998 | 726,7 | 54,0 | 694,5 | 51,6 | −32,2 | −2,4 | 836,1 | 62,1 |
-| 1999 | 748,6 | 53,7 | 727,0 | 52,1 | −21,5 | −1,5 | 856,9 | 61,4 |
-| 2000 | 775,3 | 52,6 | 756,0 | 51,3 | −19,3 | −1,3 | 880,0 | 59,7 |
-| 2001 | 808,2 | 52,8 | 786,5 | 51,4 | −21,7 | −1,4 | 907,7 | 59,3 |
-| 2002 | 851,1 | 53,9 | 801,0 | 50,7 | −50,1 | −3,2 | 966,8 | 61,3 |
-| 2003 | 881,8 | 54,4 | 815,5 | 50,3 | −66,3 | −4,1 | 1 060,4 | 65,4 |
-| 2004 | 915,9 | 54,0 | 855,6 | 50,4 | −60,3 | −3,6 | 1 134,3 | 66,9 |
-| 2005 | 956,1 | 54,3 | 894,3 | 50,8 | −61,8 | −3,5 | 1 201,5 | 68,2 |
-| 2006 | 992,2 | 53,8 | 943,2 | 51,1 | −49,1 | −2,7 | 1 207,3 | 65,4 |
-| 2007 | 1 039,3 | 53,6 | 981,4 | 50,6 | −57,9 | −3,0 | 1 268,9 | 65,5 |
-| 2008 | 1 080,2 | 54,3 | 1 010,5 | 50,8 | −69,7 | −3,5 | 1 389,4 | 69,8 |
-| 2009 | 1 122,6 | 58,0 | 979,8 | 50,6 | −142,8 | −7,4 | 1 627,2 | 84,1 |
-| 2010 | 1 152,0 | 57,7 | 1 009,2 | 50,6 | −142,8 | −7,2 | 1 722,2 | 86,3 |
-| 2011 | 1 175,7 | 57,0 | 1 066,3 | 51,7 | −109,4 | −5,3 | 1 830,1 | 88,7 |
-| 2012 | 1 209,0 | 57,9 | 1 101,0 | 52,7 | −108,0 | −5,2 | 1 915,8 | 91,7 |
-| 2013 | 1 242,4 | 58,6 | 1 137,6 | 53,7 | −104,7 | −4,9 | 2 005,0 | 94,6 |
-| 2014 | 1 257,6 | 58,4 | 1 159,1 | 53,8 | −98,5 | −4,6 | 2 071,1 | 96,2 |
-| 2015 | 1 268,0 | 57,6 | 1 182,3 | 53,7 | −85,7 | −3,9 | 2 134,9 | 97,0 |
-| 2016 | 1 280,6 | 57,4 | 1 196,6 | 53,6 | −84,0 | −3,8 | 2 190,5 | 98,2 |
-| 2017 | 1 321,4 | 57,7 | 1 244,4 | 54,3 | −77,1 | −3,4 | 2 263,3 | 98,8 |
-| 2018 | 1 327,6 | 56,4 | 1 273,0 | 54,0 | −54,6 | −2,3 | 2 320,7 | 98,5 |
-| 2019 | 1 346,2 | 55,3 | 1 287,9 | 53,0 | −58,2 | −2,4 | 2 387,4 | 98,2 |
-| 2020 | 1 430,4 | 61,7 | 1 223,3 | 52,8 | −207,1 | −8,9 | 2 663,9 | 114,9 |
-| 2021 | 1 491,4 | 59,5 | 1 326,2 | 52,9 | −165,1 | −6,6 | 2 828,8 | 112,8 |
-| 2022 | 1 550,3 | 58,4 | 1 424,4 | 53,7 | −125,9 | −4,7 | 2 955,6 | 111,4 |
-| 2023 | 1 608,3 | 56,8 | 1 456,4 | 51,4 | −151,9 | −5,4 | 3 103,2 | 109,5 |
-| 2024 | 1 672,7 | 57,0 | 1 503,5 | 51,2 | −169,1 | −5,8 | 3 306,1 | 112,6 |
-| 2025 | 1 714,1 | 57,3 | 1 562,5 | 52,2 | −151,6 | −5,1 | 3 460,1 | 115,7 |
+Montants en milliards d'euros courants et en % du PIB.
+
+| Année | Dépenses | % du PIB | Recettes | % du PIB | Solde | % du PIB |
+|---|---:|---:|---:|---:|---:|---:|
+| 1978 | 161,5 | 46,8 | 155,2 | 45,0 | −6,3 | −1,8 |
+| 1979 | 185,6 | 47,1 | 183,7 | 46,6 | −1,9 | −0,5 |
+| 1980 | 215,0 | 48,0 | 213,0 | 47,6 | −1,9 | −0,4 |
+| 1981 | 255,7 | 50,7 | 243,4 | 48,2 | −12,3 | −2,4 |
+| 1982 | 301,4 | 52,0 | 284,8 | 49,2 | −16,6 | −2,9 |
+| 1983 | 338,0 | 52,6 | 321,5 | 50,0 | −16,5 | −2,6 |
+| 1984 | 374,7 | 53,6 | 355,4 | 50,8 | −19,3 | −2,8 |
+| 1985 | 406,1 | 54,2 | 383,6 | 51,2 | −22,5 | −3,0 |
+| 1986 | 431,3 | 53,4 | 405,3 | 50,2 | −26,0 | −3,2 |
+| 1987 | 448,1 | 52,8 | 430,9 | 50,8 | −17,2 | −2,0 |
+| 1988 | 477,6 | 52,0 | 453,9 | 49,4 | −23,7 | −2,6 |
+| 1989 | 503,2 | 50,9 | 485,4 | 49,1 | −17,8 | −1,8 |
+| 1990 | 538,8 | 51,6 | 513,2 | 49,2 | −25,6 | −2,5 |
+| 1991 | 570,9 | 52,7 | 539,6 | 49,8 | −31,3 | −2,9 |
+| 1992 | 605,7 | 54,0 | 553,6 | 49,4 | −52,0 | −4,6 |
+| 1993 | 641,6 | 56,5 | 569,0 | 50,1 | −72,6 | −6,4 |
+| 1994 | 655,4 | 55,9 | 591,5 | 50,4 | −64,0 | −5,5 |
+| 1995 | 680,4 | 56,1 | 618,3 | 50,9 | −62,0 | −5,1 |
+| 1996 | 698,5 | 56,0 | 649,9 | 52,1 | −48,6 | −3,9 |
+| 1997 | 716,6 | 55,6 | 668,8 | 51,9 | −47,9 | −3,7 |
+| 1998 | 726,7 | 54,0 | 694,5 | 51,6 | −32,2 | −2,4 |
+| 1999 | 748,6 | 53,7 | 727,0 | 52,1 | −21,5 | −1,5 |
+| 2000 | 775,3 | 52,6 | 756,0 | 51,3 | −19,3 | −1,3 |
+| 2001 | 808,2 | 52,8 | 786,5 | 51,4 | −21,7 | −1,4 |
+| 2002 | 851,1 | 53,9 | 801,0 | 50,7 | −50,1 | −3,2 |
+| 2003 | 881,8 | 54,4 | 815,5 | 50,3 | −66,3 | −4,1 |
+| 2004 | 915,9 | 54,0 | 855,6 | 50,4 | −60,3 | −3,6 |
+| 2005 | 956,1 | 54,3 | 894,3 | 50,8 | −61,8 | −3,5 |
+| 2006 | 992,2 | 53,8 | 943,2 | 51,1 | −49,1 | −2,7 |
+| 2007 | 1 039,3 | 53,6 | 981,4 | 50,6 | −57,9 | −3,0 |
+| 2008 | 1 080,2 | 54,3 | 1 010,5 | 50,8 | −69,7 | −3,5 |
+| 2009 | 1 122,6 | 58,0 | 979,8 | 50,6 | −142,8 | −7,4 |
+| 2010 | 1 152,0 | 57,7 | 1 009,2 | 50,6 | −142,8 | −7,2 |
+| 2011 | 1 175,7 | 57,0 | 1 066,3 | 51,7 | −109,4 | −5,3 |
+| 2012 | 1 209,0 | 57,9 | 1 101,0 | 52,7 | −108,0 | −5,2 |
+| 2013 | 1 242,4 | 58,6 | 1 137,6 | 53,7 | −104,7 | −4,9 |
+| 2014 | 1 257,6 | 58,4 | 1 159,1 | 53,8 | −98,5 | −4,6 |
+| 2015 | 1 268,0 | 57,6 | 1 182,3 | 53,7 | −85,7 | −3,9 |
+| 2016 | 1 280,6 | 57,4 | 1 196,6 | 53,6 | −84,0 | −3,8 |
+| 2017 | 1 321,4 | 57,7 | 1 244,4 | 54,3 | −77,1 | −3,4 |
+| 2018 | 1 327,6 | 56,4 | 1 273,0 | 54,0 | −54,6 | −2,3 |
+| 2019 | 1 346,2 | 55,3 | 1 287,9 | 53,0 | −58,2 | −2,4 |
+| 2020 | 1 430,4 | 61,7 | 1 223,3 | 52,8 | −207,1 | −8,9 |
+| 2021 | 1 491,4 | 59,5 | 1 326,2 | 52,9 | −165,1 | −6,6 |
+| 2022 | 1 550,3 | 58,4 | 1 424,4 | 53,7 | −125,9 | −4,7 |
+| 2023 | 1 608,3 | 56,8 | 1 456,4 | 51,4 | −151,9 | −5,4 |
+| 2024 | 1 672,7 | 57,0 | 1 503,5 | 51,2 | −169,1 | −5,8 |
+| 2025 | 1 714,1 | 57,3 | 1 562,5 | 52,2 | −151,6 | −5,1 |
+
+Le compte de 2024 est semi-définitif. Le compte de 2025 est provisoire.
 
 **Écarts entre tableaux de l'Insee.** Les dépenses et recettes viennent du tableau 3.215 et le solde du tableau 3.106. Les écarts suivants dépassent les arrondis de publication. Les calculs utilisent les montants avant l'arrondi d'affichage, en millions d'euros (M€).
 
@@ -90,23 +96,31 @@ Les mêmes grandeurs, année par année, en milliards d'euros courants et en % d
 
 Voir le [rapport de cohérence](controles/coherence.md) pour les comparaisons entre sources.
 
-Sources : Recettes, dépenses et principaux agrégats des administrations publiques (`eurostat.gov_10a_main`, version du 2026-10-21) ; Insee, tableau 3.101 (`insee.t3101`, version du 2026-07-28) ; Insee, tableau 3.106 (`insee.t3106`, version du 2026-08-10) ; Insee, tableau 3.201 (`insee.t3201`, version du 2026-08-10) ; Insee, tableau 3.215 (`insee.t3215`, version du 2026-08-10).
+**Sources**
 
-## Qui dépense : les sous-secteurs en 2025
+- Recettes, dépenses et principaux agrégats des administrations publiques (`eurostat.gov_10a_main`, version du 2026-10-21)
+- Insee, tableau 3.106 (`insee.t3106`, version du 2026-08-10)
+- Insee, tableau 3.201 (`insee.t3201`, version du 2026-08-10)
+- Insee, tableau 3.215 (`insee.t3215`, version du 2026-08-10)
 
-En milliards d'euros. Les dépenses et les recettes d'un sous-secteur comprennent ce qu'il verse aux autres administrations et ce qu'il en reçoit : leur somme dépasse celles de l'ensemble, où ces transferts s'annulent.
+## Recettes et dépenses par sous-secteur en 2025
 
-| Sous-secteur | Dépenses | Recettes | Solde | Dette |
-|---|---:|---:|---:|---:|
-| État | 607,7 | 479,6 | −128,1 | 2 822,7 |
-| Organismes divers d'administration centrale | 142,3 | 140,1 | −2,2 | 69,0 |
-| Administrations publiques locales | 335,5 | 319,9 | −15,6 | 275,7 |
-| Administrations de sécurité sociale | 803,2 | 797,4 | −5,8 | 292,6 |
-| **Ensemble des administrations publiques** | 1 714,1 | 1 562,5 | −151,6 | 3 460,1 |
+En milliards d'euros. Chaque sous-secteur inclut les transferts qu'il verse aux autres administrations ou qu'il reçoit d'elles. Ces transferts s'annulent dans le total consolidé.
 
-Sources : Insee, tableau 3.101 (`insee.t3101`, version du 2026-07-28) ; Insee, tableau 3.106 (`insee.t3106`, version du 2026-08-10) ; Insee, tableau 3.215 (`insee.t3215`, version du 2026-08-10).
+| Sous-secteur | Dépenses | Recettes | Solde |
+|---|---:|---:|---:|
+| État | 607,7 | 479,6 | −128,1 |
+| Organismes divers d'administration centrale | 142,3 | 140,1 | −2,2 |
+| Administrations publiques locales | 335,5 | 319,9 | −15,6 |
+| Administrations de sécurité sociale | 803,2 | 797,4 | −5,8 |
+| **Ensemble des administrations publiques** | 1 714,1 | 1 562,5 | −151,6 |
 
-## Ce que les administrations dépensent : la nature des dépenses en 2025
+**Sources**
+
+- Insee, tableau 3.106 (`insee.t3106`, version du 2026-08-10)
+- Insee, tableau 3.215 (`insee.t3215`, version du 2026-08-10)
+
+## Dépenses par nature en 2025
 
 Les dépenses de l'ensemble des administrations publiques selon leur nature.
 
@@ -124,9 +138,11 @@ Les dépenses de l'ensemble des administrations publiques selon leur nature.
 | &nbsp;&nbsp;&nbsp;&nbsp;dont formation brute de capital fixe (investissement) | 132,2 | 7,7 |
 | **Dépenses totales** | 1 714,1 | 100,0 |
 
-Source : Insee, tableau 3.201 (`insee.t3201`, version du 2026-08-10).
+**Sources**
 
-## À quoi sert la dépense : les fonctions en 2024
+- Insee, tableau 3.201 (`insee.t3201`, version du 2026-08-10)
+
+## Dépenses par fonction en 2024
 
 La dépense de l'ensemble des administrations publiques selon les dix fonctions de la classification internationale COFOG, de la plus grande à la plus petite. La dernière année disponible dans le tableau 3.301 archivé est 2024.
 
@@ -146,9 +162,12 @@ La dépense de l'ensemble des administrations publiques selon les dix fonctions 
 
 Pour 2024, le total provisoire du tableau 3.301 est inférieur de 914,2 M€ au total semi-définitif du tableau 3.215 repris dans la série annuelle.
 
-Sources : Insee, tableau 3.215 (`insee.t3215`, version du 2026-08-10) ; Insee, tableau 3.301 (`insee.t3301`, version du 2025-11-28).
+**Sources**
 
-## D'où vient l'argent : les recettes en 2025
+- Insee, tableau 3.215 (`insee.t3215`, version du 2026-08-10)
+- Insee, tableau 3.301 (`insee.t3301`, version du 2025-11-28)
+
+## Recettes par nature en 2025
 
 Les recettes de l'ensemble des administrations publiques.
 
@@ -168,7 +187,9 @@ Les recettes de l'ensemble des administrations publiques.
 
 En 2025, les impôts et cotisations s'élèvent à 1 380,731 Md€ avant correction. L'Insee applique une correction de −6,675 Md€ pour les sommes non recouvrables, ce qui donne 1 374,056 Md€.
 
-Source : Insee, tableau 3.201 (`insee.t3201`, version du 2026-08-10).
+**Sources**
+
+- Insee, tableau 3.201 (`insee.t3201`, version du 2026-08-10)
 
 ## Les principaux prélèvements en 2025
 
@@ -188,45 +209,60 @@ Une sélection d'impôts et de cotisations, tous bénéficiaires confondus. Pour
 | Taxe sur les salaires | 17,6 | 1,3 |
 | **Ensemble des prélèvements obligatoires** | 1 305,1 | 100,0 |
 
-Source : Insee, tableau 3.217 (`insee.t3217`, version du 2026-05-10).
+**Sources**
 
-## Le budget de l'État : voté et exécuté
+- Insee, tableau 3.217 (`insee.t3217`, version du 2026-05-10)
 
-Le tableau compare le solde du budget général prévu par la loi de finances initiale au solde exécuté que présente le projet de loi de règlement ou d'approbation des comptes, en milliards d'euros. La comptabilité budgétaire et les comptes nationaux mesurent le déficit de l'État selon des règles différentes.
+## Exécution du budget général de l'État
 
-| Année | Solde prévu par la loi de finances initiale | Solde exécuté | Exécuté − prévu |
+Montants nets constatés après clôture, fonds de concours compris, en milliards d'euros. Ce tableau exclut les budgets annexes et les comptes spéciaux. Le solde budgétaire et le déficit de l'État en comptabilité nationale suivent des règles différentes.
+
+| Année | Recettes nettes | Dépenses nettes | Solde exécuté |
 |---|---:|---:|---:|
-| 2006 | −48,9 | −42,5 | +6,4 |
-| 2007 | −42,3 | −38,2 | +4,1 |
-| 2008 | −41,2 | −57,0 | −15,8 |
-| 2009 | −66,2 | −129,9 | −63,8 |
-| 2010 | −122,1 | −150,8 | −28,7 |
-| 2011 | −88,2 | −90,1 | −1,9 |
-| 2012 | −74,4 | −88,2 | −13,8 |
-| 2013 | −62,6 | −75,4 | −12,8 |
-| 2014 | −81,6 | −85,7 | −4,2 |
-| 2015 | −74,2 | −72,1 | +2,1 |
-| 2016 | −73,7 | −75,9 | −2,2 |
-| 2017 | −74,7 | −73,3 | +1,4 |
-| 2018 | −86,7 | −76,9 | +9,8 |
-| 2019 | −108,7 | −96,9 | +11,8 |
-| 2020 | −93,1 | −172,7 | −79,6 |
-| 2021 | −172,4 | −171,5 | +0,8 |
-| 2022 | −153,8 | −158,2 | −4,4 |
-| 2023 | −161,4 | −168,2 | −6,7 |
-| 2024 | −141,3 | −153,9 | −12,6 |
-| 2025 | −136,6 | −122,5 | +14,1 |
-| 2026 | −133,5 | — | — |
+| 2006 | 230,4 | 272,9 | −42,5 |
+| 2007 | 232,4 | 270,6 | −38,2 |
+| 2008 | 221,2 | 278,2 | −57,0 |
+| 2009 | 161,0 | 290,9 | −129,9 |
+| 2010 | 171,9 | 322,8 | −150,8 |
+| 2011 | 201,2 | 291,3 | −90,1 |
+| 2012 | 211,4 | 299,5 | −88,2 |
+| 2013 | 223,2 | 298,6 | −75,4 |
+| 2014 | 217,2 | 302,9 | −85,7 |
+| 2015 | 229,4 | 301,6 | −72,1 |
+| 2016 | 238,5 | 314,4 | −75,9 |
+| 2017 | 253,4 | 326,8 | −73,3 |
+| 2018 | 252,8 | 329,7 | −76,9 |
+| 2019 | 239,2 | 336,1 | −96,9 |
+| 2020 | 217,0 | 389,7 | −172,7 |
+| 2021 | 255,2 | 426,7 | −171,5 |
+| 2022 | 287,5 | 445,7 | −158,2 |
+| 2023 | 286,4 | 454,6 | −168,2 |
+| 2024 | 289,5 | 443,4 | −153,9 |
+| 2025 | 318,7 | 441,2 | −122,5 |
 
-La dernière colonne est calculée ici. Les lois de finances rectificatives, que la base enregistre aussi, révisent la prévision en cours d'année.
+**Contrôle des résultats**
+
+Pour chaque exercice, les recettes moins les dépenses redonnent le solde publié au centime près. Le [tableau 3.107 de l'Insee](base/tables/chiffres/insee/t3107.csv) permet de vérifier le solde. Pour comparer les recettes et les dépenses, on retranche des [cumuls de décembre de l'Insee](base/tables/chiffres/insee/bdm-comptes-etat.csv) les prélèvements sur recettes du compte annuel. Ce second contrôle dépend donc en partie du compte vérifié.
+
+| Poste | Concordance à l'arrondi près | Années sans comparaison possible |
+|---|---:|---|
+| Recettes | 13 sur 17 | 2006, 2007, 2008 |
+| Dépenses | 17 sur 17 | 2006, 2007, 2008 |
+| Solde | 17 sur 17 | 2006, 2007, 2008 |
+
+Pour le poste « recettes », les écarts dépassent les arrondis en 2010 (+0,609 M€), 2016 (+52,143 M€), 2017 (+1,584 M€), 2018 (+28,925 M€). Le signe indique le sens de l'écart (Insee moins compte annuel).
+
+**Lecture des votes**
+
+Après la clôture de l'exercice, le gouvernement présente les recettes et dépenses réalisées dans un projet de loi de règlement ou d'approbation des comptes. Le Parlement peut rejeter ce texte sans que cela remette en cause la réalité des opérations enregistrées.
 
 Les fiches des sources donnent la référence de la loi promulguée pour chaque exercice de 2006 à 2020. Les deux assemblées ont rejeté les projets d'approbation des comptes de 2021, 2022, 2023 et 2024. Pour 2025, l'Assemblée nationale a rejeté le projet et le Sénat l'a adopté. Les sources archivées n'attestent pas d'une approbation définitive des comptes. Voir les [fiches des sources](base/tables/sources.csv).
 
-Sources : 41 publications (Assemblée nationale (textes de loi) : `base/tables/chiffres/an/`, Sénat (textes de loi) : `base/tables/chiffres/senat/`).
+Ces données proviennent de 22 publications (Insee dans `base/tables/chiffres/insee/`, Sénat (textes de loi) dans `base/tables/chiffres/senat/`).
 
-## La sécurité sociale : les régimes de base en 2025
+## Régimes de base de la sécurité sociale en 2025
 
-Les recettes, les dépenses et le résultat de l'ensemble des régimes obligatoires de base de sécurité sociale, par branche, en milliards d'euros, d'après les tableaux d'équilibre présentés au Parlement. Les recettes et les dépenses de l'ensemble excluent les transferts entre branches. Les résultats des branches s'additionnent aux arrondis près.
+Les tableaux d'équilibre présentés au Parlement après la clôture de l'exercice donnent les comptes des régimes obligatoires de base par branche, en milliards d'euros. Les recettes et les dépenses de l'ensemble excluent les transferts entre branches. Les résultats des branches s'additionnent aux arrondis près.
 
 Le périmètre diffère de celui des administrations de sécurité sociale en comptabilité nationale. Les régimes de base comprennent le régime des fonctionnaires de l'État et excluent l'assurance chômage et les régimes complémentaires de retraite.
 
@@ -241,69 +277,57 @@ Le périmètre diffère de celui des administrations de sécurité sociale en co
 
 Avec le Fonds de solidarité vieillesse, le résultat est de −21,6 milliards d'euros.
 
-Le résultat de l'ensemble des régimes de base, année par année :
+### Ensemble des régimes de base hors Fonds de solidarité vieillesse
 
-| Année | 2004 | 2005 | 2006 | 2007 | 2008 | 2009 | 2010 | 2011 | 2012 | 2013 | 2014 | 2015 | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Résultat | −11,5 | −11,4 | −7,8 | −9,1 | −9,7 | −21,7 | −25,5 | −19,1 | −15,1 | −13,1 | −9,3 | −6,3 | −3,4 | −1,9 | +0,3 | −0,2 | −37,3 | −27,7 | −21,0 | −11,9 | −16,4 | −22,0 |
+Montants en milliards d'euros. Le [tableau 3.108 de l'Insee](base/tables/chiffres/insee/t3108.csv) donne le résultat comptable du seul régime général. Il ne permet donc pas de vérifier directement le résultat de l'ensemble des régimes de base.
+
+| Année | Recettes | Dépenses | Résultat |
+|---|---:|---:|---:|
+| 2004 | 335,3 | 346,8 | −11,5 |
+| 2005 | 352,3 | 363,7 | −11,4 |
+| 2006 | 381,4 | 389,2 | −7,8 |
+| 2007 | 398,3 | 407,4 | −9,1 |
+| 2008 | 404,2 | 414,0 | −9,7 |
+| 2009 | 405,6 | 427,3 | −21,7 |
+| 2010 | 401,9 | 427,5 | −25,5 |
+| 2011 | 421,7 | 440,8 | −19,1 |
+| 2012 | 436,3 | 451,4 | −15,1 |
+| 2013 | 449,8 | 462,9 | −13,1 |
+| 2014 | 462,8 | 472,1 | −9,3 |
+| 2015 | 468,4 | 474,7 | −6,3 |
+| 2016 | 473,7 | 477,1 | −3,4 |
+| 2017 | 486,2 | 488,1 | −1,9 |
+| 2018 | 499,7 | 499,3 | +0,3 |
+| 2019 | 509,1 | 509,3 | −0,2 |
+| 2020 | 499,3 | 536,6 | −37,3 |
+| 2021 | 539,2 | 567,0 | −27,7 |
+| 2022 | 570,3 | 591,3 | −21,0 |
+| 2023 | 598,5 | 610,4 | −11,9 |
+| 2024 | 626,4 | 642,8 | −16,4 |
+| 2025 | 643,7 | 665,7 | −22,0 |
 
 Les fiches des sources donnent la référence de la loi promulguée pour chaque exercice de 2004 à 2021. Les deux assemblées ont rejeté les projets d'approbation des comptes de 2022, 2023 et 2024. Pour 2025, l'Assemblée nationale a rejeté le projet et le Sénat l'a adopté. Les sources archivées n'attestent pas d'une approbation définitive des comptes. Voir les [fiches des sources](base/tables/sources.csv).
 
-Sources : 22 publications (Sénat (textes de loi) : `base/tables/chiffres/senat/`).
+Ces données proviennent de 22 publications (Sénat (textes de loi) dans `base/tables/chiffres/senat/`).
 
 ## Les collectivités locales en 2025
 
-Les comptes des collectivités locales, budgets principaux et annexes consolidés, en milliards d'euros, d'après l'Observatoire des finances et de la gestion publique locales. Ce sont leurs comptes propres, pas le sous-secteur des comptes nationaux. Les versements entre niveaux s'annulent dans l'ensemble, qui n'est donc pas la somme des niveaux.
+Les comptes provisoires de 2025 proviennent des comptes de gestion de la DGFiP, regroupés par l'Observatoire des finances et de la gestion publique locales. Les montants, en milliards d'euros, consolident les budgets principaux et annexes. Les transferts entre niveaux s'annulent dans l'ensemble. Le périmètre diffère de celui des administrations publiques locales en comptabilité nationale.
 
-| Niveau | Dépenses de fonctionnement | Dépenses d'investissement | Dépenses totales, hors remboursements de dette | Dette |
+| Niveau | Recettes hors emprunts | Dépenses hors remboursements de dette | Dont fonctionnement | Dont investissement |
 |---|---:|---:|---:|---:|
-| Communes | 86,1 | 33,1 | 119,2 | 74,0 |
-| Groupements de communes à fiscalité propre | 47,5 | 21,9 | 69,5 | 56,5 |
-| Départements | 67,6 | 11,5 | 79,1 | 35,4 |
-| Régions et collectivités territoriales uniques | 25,5 | 13,9 | 39,4 | 39,2 |
-| Syndicats | 14,2 | 8,9 | 23,1 | 21,5 |
-| **Ensemble, sans double compte** | 237,1 | 84,4 | 321,4 | 226,6 |
+| Communes | 115,9 | 119,2 | 86,1 | 33,1 |
+| Groupements de communes à fiscalité propre | 66,1 | 69,5 | 47,5 | 21,9 |
+| Départements | 77,7 | 79,1 | 67,6 | 11,5 |
+| Régions et collectivités territoriales uniques | 37,9 | 39,4 | 25,5 | 13,9 |
+| Syndicats | 22,1 | 23,1 | 14,2 | 8,9 |
+| **Ensemble, sans double compte** | 310,7 | 321,4 | 237,1 | 84,4 |
 
-Sources : Rapport de l'Observatoire des finances et de la gestion publique locales, annexe 2C : budgets principaux et annexes consolidés de chaque niveau de collectivité (`ofgl.annexe-2c`, version du 2026-04-28) ; Rapport de l'Observatoire des finances et de la gestion publique locales, annexe 2D : niveaux consolidés, bloc communal et ensemble des collectivités locales (`ofgl.annexe-2d`, version du 2026-04-29).
+**Sources**
 
-## La fonction publique
+- Rapport de l'Observatoire des finances et de la gestion publique locales, annexe 2C : budgets principaux et annexes consolidés de chaque niveau de collectivité (`ofgl.annexe-2c`, version du 2026-04-28)
+- Rapport de l'Observatoire des finances et de la gestion publique locales, annexe 2D : niveaux consolidés, bloc communal et ensemble des collectivités locales (`ofgl.annexe-2d`, version du 2026-04-29)
 
-Les agents des trois versants de la fonction publique au 31 décembre en France hors Mayotte, en milliers de personnes, hors bénéficiaires de contrats aidés. La DGAFP reconstitue chaque série séparément pour les années anciennes. La somme des trois versants peut donc différer du total publié. Les notes des chiffres précisent les ruptures de série.
+## Retrouver un montant
 
-| Versant | 1996 | 2000 | 2005 | 2010 | 2015 | 2020 | 2024 |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Fonction publique de l'État | 2 498 | 2 579 | 2 666 | 2 465 | 2 405 | 2 528 | 2 582 |
-| Fonction publique territoriale | 1 245 | 1 353 | 1 592 | 1 845 | 1 925 | 1 968 | 2 018 |
-| Fonction publique hospitalière | 887 | 933 | 1 055 | 1 113 | 1 166 | 1 210 | 1 249 |
-| **Ensemble** | 4 636 | 4 870 | 5 317 | 5 423 | 5 495 | 5 706 | 5 848 |
-
-Source : Rapport annuel sur l'état de la fonction publique, édition 2026 : données de « L'évolution des effectifs de la fonction publique en 2024 » (`dgafp.raefp-2026`, version du 2026-10-06).
-
-## Ce que contient la base
-
-323 636 chiffres enregistrés un par un, chacun avec sa fiche d'identité et l'endroit exact où le relire dans la copie archivée de sa source. Les années couvertes comprennent les prévisions.
-
-| Producteur | Publications | Chiffres | Années couvertes |
-|---|---:|---:|---|
-| Insee | 42 | 169 302 | 1949-2026 |
-| Sénat (textes de loi) | 71 | 40 898 | 2004-2025 |
-| DGCL | 3 | 28 625 | 2020-2026 |
-| Assemblée nationale (textes de loi) | 29 | 21 839 | 2006-2026 |
-| Direction du budget | 14 | 18 195 | 2010-2027 |
-| DREES | 1 | 16 844 | 1959-2024 |
-| OFGL | 4 | 12 880 | 2017-2025 |
-| Direction de la sécurité sociale | 21 | 10 645 | 2006-2030 |
-| Eurostat | 3 | 2 880 | 1975-2025 |
-| Cour des comptes | 18 | 820 | 2008-2025 |
-| DGAFP | 10 | 708 | 1996-2025 |
-
-S'y ajoutent, lus dans les copies archivées quand la base se construit :
-
-- 28 837 097 lignes de comptes, de fiscalité et de dotations de chaque collectivité locale, d'après l'OFGL ;
-- 975 872 lignes de collectivités dans les comptes individuels de la DGFiP ;
-- 517 489 lignes des balances des comptes de l'État ;
-- 1 436 292 lignes des balances comptables des départements et des régions, budget par budget et compte par compte, d'après la DGFiP ;
-- 165 550 825 lignes des balances comptables des communes, des groupements à fiscalité propre, des syndicats et des établissements publics locaux, que la base ne reprend pas mais qu'elle lit et contrôle dans leurs copies, rangées dans les « Releases » de GitHub ;
-- 1 598 719 lignes de communes dans le recensement des éléments d'imposition (REI).
-
-Le tout repose sur 839 copies archivées des sources, dont l'empreinte prouve qu'elles sont intactes. Le détail de chaque table est dans [base/README.md](base/README.md), les contrôles de cohérence dans [controles/coherence.md](controles/coherence.md).
+Le script `outils/synthetiser.py` retient la dernière version admissible de chaque série publiée. Les [tables des sources](base/tables/chiffres/) indiquent où relire chaque chiffre dans sa copie archivée. Les pourcentages du total et les écarts sont calculés avant arrondi.

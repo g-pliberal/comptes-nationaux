@@ -72,10 +72,11 @@ jobs:
           python-version: "3.12"
       - name: Tester les calculs, les contrôles des sources et la publication
         run: PYTHONPATH=outils python3 -m unittest discover -s tests -v
-      - name: Vérifier que la synthèse est à jour
+      - name: Vérifier la synthèse, les archives des prévisions et les indicateurs
         run: |
           python3 outils/synthetiser.py
-          git diff --exit-code -- SYNTHESE.md
+          git add --intent-to-add -- SYNTHESE.md archives/PREVISIONS.md annexes/INDICATEURS.md
+          git diff --exit-code -- SYNTHESE.md archives/PREVISIONS.md annexes/INDICATEURS.md
       - name: Vérifier que le rapport de cohérence est à jour
         run: |
           python3 outils/controler_coherence.py

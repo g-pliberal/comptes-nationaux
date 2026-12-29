@@ -3,9 +3,9 @@
 
     python3 outils/synthetiser.py
 
-Écrit SYNTHESE.md à la racine du dépôt, à partir des tables de chiffres et des fiches des sources. Les tableaux
-reprennent les versions archivées les plus récentes, arrondies à l'affichage. Les parts, les écarts et les soldes de
-contrôle sont calculés ici. Un chiffre que la base n'a pas s'écrit « — ».
+Écrit SYNTHESE.md pour les flux constatés, archives/PREVISIONS.md pour la comparaison avec le budget initial
+et annexes/INDICATEURS.md pour les autres indicateurs et l'inventaire. Les versions archivées les plus récentes
+sont arrondies à l'affichage. Un chiffre que la base n'a pas s'écrit « — ».
 """
 
 import collections
@@ -15,6 +15,12 @@ from decimal import Decimal
 from commun import RACINE, lire, ressources_chiffres
 
 SYNTHESE = RACINE / "SYNTHESE.md"
+PREVISIONS = RACINE / "archives" / "PREVISIONS.md"
+INDICATEURS = RACINE / "annexes" / "INDICATEURS.md"
+BUDGET_GENERAL = ("LOLF.BG_RECETTES_NETTES", "LOLF.BG_DEPENSES_NETTES", "LOLF.SOLDE_BUDGET_GENERAL")
+PREVISIONS_LFI = {c + "_LFI" for c in BUDGET_GENERAL}
+TEXTES = ("senat.", "an.")
+OFGL = ("ofgl.annexe-2c", "ofgl.annexe-2d")
 EN_MILLIARDS = {"EUR": 1e-9, "K_EUR": 1e-6, "MIO_EUR": 1e-3, "MD_EUR": 1}
 STATUTS = {"provisoire": "provisoire", "semi_definitif": "semi-définitif", "definitif": "définitif"}
 
@@ -78,11 +84,27 @@ def fr(x, decimales=1, signe=False):
     return texte.replace(",", " ").replace(".", ",").replace("-", "−")
 
 
+def exercice_clos(ligne):
+    """Un exercice annuel est clos avant la publication de ses résultats. La date seule ne suffit pas
+    à distinguer une prévision rééditée d'un compte provisoire portant sur l'année écoulée."""
+    if ligne["periode"][:4] >= ligne["version"][:4] or re.search(r"_LF[IR](?:_|$)", ligne["concept_id"]):
+        return False
+    if ligne["source_id"].startswith("eurostat.") and "f" in ligne["drapeau_source"].lower():
+        return False
+    if ligne["statut"] in STATUTS:
+        return True
+    # Ces deux séries rétrospectives n'indiquent pas systématiquement de statut.
+    return ligne["statut"] == "non_precise" and (
+        (ligne["source_id"] == "eurostat.gov_10a_main" and ligne["concept_id"] in ("SEC2010.TE", "SEC2010.TR"))
+        or (ligne["source_id"].startswith("dgafp.") and ligne["concept_id"] == "FONCTION_PUBLIQUE.EFFECTIFS_PHYSIQUES"))
+
+
 class Base:
-    """Les chiffres publiés, dans leur version la plus récente, et le relevé de ceux que chaque partie cite."""
+    """Conserver les prévisions hors de l'index interrogé par la synthèse, y compris pour les années passées."""
 
     def __init__(self):
         self.derniers, self.cites, self.nombre = {}, [], 0
+        self.budgets_initiaux = collections.defaultdict(dict)
         self.par_producteur = collections.defaultdict(lambda: [set(), 0, set()])
         for r in ressources_chiffres():
             for l in lire(r["path"]):
@@ -91,7 +113,22 @@ class Base:
                 producteur[0].add(l["source_id"])
                 producteur[1] += 1
                 producteur[2].add(l["periode"][:4])
-                if l["nature"] != "publie" or l["traitements"]:
+                if l["nature"] != "publie" or l["zone"] != "FR":
+                    continue
+                # La situation de décembre sert uniquement à recouper les flux annuels du budget général.
+                if l["source_id"] == "insee.bdm-comptes-etat":
+                    if l["traitements"] != "cumul_depuis_janvier" or not l["periode"].endswith("-12"):
+                        continue
+                elif l["traitements"] or len(l["periode"]) != 4:
+                    continue
+                if (l["concept_id"] in PREVISIONS_LFI and l["perimetre_id"] == "ETAT_LF" and not l["fonction_id"]
+                        and l["unite_id"] == "MIO_EUR" and l["source_id"].startswith(TEXTES) and len(l["periode"]) == 4):
+                    budget = self.budgets_initiaux[l["periode"]]
+                    concept = l["concept_id"].removesuffix("_LFI")
+                    if concept not in budget or l["version"] > budget[concept]["version"]:
+                        budget[concept] = l
+                    continue
+                if not exercice_clos(l):
                     continue
                 cle = (l["perimetre_id"], l["concept_id"], l["fonction_id"], l["unite_id"], l["periode"])
                 self.derniers.setdefault(cle, []).append(l)
@@ -129,15 +166,15 @@ class Base:
             return []
         if len(versions) > 6:
             producteurs = sorted({s.split(".")[0] for s in versions})
-            return [f"Sources : {len(versions)} publications ("
-                    + ", ".join(f"{PRODUCTEURS.get(p, p)} : `base/tables/chiffres/{p}/`" for p in producteurs) + ").", ""]
+            return [f"Ces données proviennent de {len(versions)} publications ("
+                    + ", ".join(f"{PRODUCTEURS.get(p, p)} dans `base/tables/chiffres/{p}/`" for p in producteurs) + ").", ""]
         cites = []
         for s, v in sorted(versions.items()):
             titre = titres[s]
             if s.startswith("insee.t"):  # « Tableau 3.101 : Dette des administrations… » → « Insee, tableau 3.101 »
                 titre = "Insee, t" + titre.split(" : ")[0][1:]
             cites.append(f"{titre} (`{s}`, version du {max(v)})")
-        return [f"Source{'s' if len(cites) > 1 else ''} : " + " ; ".join(cites) + ".", ""]
+        return ["**Sources**", ""] + [f"- {cite}" for cite in cites] + [""]
 
 
 def n(x, decimales=1, signe=False):
@@ -155,19 +192,17 @@ def retrait(libelle, niveau):
 def partie_essentiel(base, annee):
     apu = lambda c, u, s: base.valeur("S13", c, annee, (u,), sources=(s,))
     lignes = [f"## L'essentiel en {annee}", "",
-              "L'ensemble des administrations publiques : l'État, les organismes qui en dépendent, les collectivités "
-              "locales et la sécurité sociale, au sens des comptes nationaux (SEC 2010).", "",
+              "Les comptes nationaux (SEC 2010) regroupent ici l'État, les organismes qui en dépendent, les "
+              "collectivités locales et la sécurité sociale.", "",
               "| | Milliards d'euros | % du PIB |", "|---|---:|---:|"]
     for libelle, concept, source in [("Dépenses", "SEC2010.TE", "insee.t3215"), ("Recettes", "SEC2010.TR", "insee.t3215"),
-                                     ("Solde (un déficit est négatif)", "SEC2010.B9", "insee.t3106"),
-                                     ("Dette au sens de Maastricht, en fin d'année", "PDE.GD", "insee.t3101")]:
+                                     ("Solde (un déficit est négatif)", "SEC2010.B9", "insee.t3106")]:
         signe = concept == "SEC2010.B9"
         lignes.append(f"| {libelle} | {n(apu(concept, 'MD_EUR', source), 1, signe)} | "
                       f"{n(apu(concept, 'PC_PIB', source), 1, signe)} |")
     po = lambda u: base.valeur("S13_S212", "INSEE_PO.PO", annee, (u,), sources=("insee.t3216",))
     lignes.append(f"| Prélèvements obligatoires, y compris ceux que perçoit l'Union européenne | {n(po('MD_EUR'))} | "
                   f"{n(po('PC_PIB'))} |")
-    lignes.append(f"| Produit intérieur brut | {n(base.valeur('S1', 'SEC2010.B1GQ', annee, sources=('insee.t3101',)))} | |")
     statut = base.chiffre("S13", "SEC2010.TE", annee, sources=("insee.t3215",))
     if statut and statut["statut"] in STATUTS:
         lignes += ["", f"Les comptes de {annee} sont {STATUTS[statut['statut']]}s."]
@@ -175,13 +210,18 @@ def partie_essentiel(base, annee):
 
 
 def ecart_hors_arrondi(total, *termes):
-    """Total moins somme, en millions d'euros. Comparer les chiffres en milliards avant l'arrondi d'affichage."""
+    """Total moins somme en millions d'euros, en tenant compte de la précision publiée dans chaque unité."""
     lignes = (total, *termes)
     if None in lignes:
         return None
-    ecart = Decimal(total["valeur"]) - sum(Decimal(l["valeur"]) for l in termes)
-    marge = sum(Decimal("0.5").scaleb(-int(l["decimales"])) for l in lignes)
-    return ecart * 1000 if abs(ecart) > marge else Decimal(0)
+
+    def puissance(l):
+        return {"EUR": -6, "MIO_EUR": 0, "MD_EUR": 3}[l.get("unite_id", "MD_EUR")]
+
+    valeurs = [Decimal(l["valeur"]).scaleb(puissance(l)) for l in lignes]
+    ecart = valeurs[0] - sum(valeurs[1:])
+    marge = sum(Decimal("0.5").scaleb(puissance(l) - int(l["decimales"])) for l in lignes)
+    return ecart if abs(ecart) > marge else Decimal(0)
 
 
 def ecarts_insee(base, annee):
@@ -226,16 +266,22 @@ def partie_histoire(base, titres):
     annees_ = base.annees("S13", "SEC2010.TE", sources=("insee.t3215",))
     if not annees_:
         return []
-    lignes = [f"## De {annees_[0]} à {annees_[-1]}", "",
-              "Les mêmes grandeurs, année par année, en milliards d'euros courants et en % du PIB.", "",
-              "| Année | Dépenses | % du PIB | Recettes | % du PIB | Solde | % du PIB | Dette | % du PIB |",
-              "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    lignes = [f"## Comptes publics de {annees_[0]} à {annees_[-1]}", "",
+              "Montants en milliards d'euros courants et en % du PIB.", "",
+              "| Année | Dépenses | % du PIB | Recettes | % du PIB | Solde | % du PIB |",
+              "|---|---:|---:|---:|---:|---:|---:|"]
+    revisables = []
     for a in annees_:
         cases = []
         for concept, source, signe in [("SEC2010.TE", "insee.t3215", False), ("SEC2010.TR", "insee.t3215", False),
-                                       ("SEC2010.B9", "insee.t3106", True), ("PDE.GD", "insee.t3101", False)]:
+                                       ("SEC2010.B9", "insee.t3106", True)]:
             cases += [n(base.valeur("S13", concept, a, (u,), sources=(source,)), 1, signe) for u in ("MD_EUR", "PC_PIB")]
         lignes.append(f"| {a} | " + " | ".join(cases) + " |")
+        statut = base.chiffre("S13", "SEC2010.TE", a, sources=("insee.t3215",))["statut"]
+        if statut in ("provisoire", "semi_definitif"):
+            revisables.append(f"Le compte de {a} est {STATUTS[statut]}.")
+    if revisables:
+        lignes += ["", " ".join(revisables)]
     ecarts = [note for a in annees_ for note in ecarts_insee(base, a)]
     if ecarts:
         lignes += ["", "**Écarts entre tableaux de l'Insee.** Les dépenses et recettes viennent du tableau 3.215 "
@@ -247,15 +293,14 @@ def partie_histoire(base, titres):
 
 
 def partie_sous_secteurs(base, annee, titres):
-    lignes = [f"## Qui dépense : les sous-secteurs en {annee}", "",
-              "En milliards d'euros. Les dépenses et les recettes d'un sous-secteur comprennent ce qu'il verse aux autres "
-              "administrations et ce qu'il en reçoit : leur somme dépasse celles de l'ensemble, où ces transferts "
-              "s'annulent.", "",
-              "| Sous-secteur | Dépenses | Recettes | Solde | Dette |", "|---|---:|---:|---:|---:|"]
+    lignes = [f"## Recettes et dépenses par sous-secteur en {annee}", "",
+              "En milliards d'euros. Chaque sous-secteur inclut les transferts qu'il verse aux autres administrations "
+              "ou qu'il reçoit d'elles. Ces transferts s'annulent dans le total consolidé.", "",
+              "| Sous-secteur | Dépenses | Recettes | Solde |", "|---|---:|---:|---:|"]
     for perimetre, libelle in SOUS_SECTEURS:
         v = lambda c, s: base.valeur(perimetre, c, annee, sources=(s,))
         lignes.append(f"| {libelle} | {n(v('SEC2010.TE', 'insee.t3215'))} | {n(v('SEC2010.TR', 'insee.t3215'))} | "
-                      f"{n(v('SEC2010.B9', 'insee.t3106'), 1, True)} | {n(v('PDE.GD', 'insee.t3101'))} |")
+                      f"{n(v('SEC2010.B9', 'insee.t3106'), 1, True)} |")
     return lignes + [""] + base.sources_citees(titres)
 
 
@@ -315,7 +360,7 @@ def partie_fonctions(base, titres):
     v = lambda f: base.valeur("S13", "SEC2010.TE", annee, fonction=f, sources=("insee.t3301",))
     total = v("")
     divisions = sorted((f for f in fonctions if len(f) == 4 and f.startswith("GF")), key=lambda f: -(v(f) or 0))
-    lignes = [f"## À quoi sert la dépense : les fonctions en {annee}", "",
+    lignes = [f"## Dépenses par fonction en {annee}", "",
               f"La dépense de l'ensemble des administrations publiques selon les dix fonctions de la classification "
               f"internationale COFOG, de la plus grande à la plus petite. La dernière année disponible dans le "
               f"tableau 3.301 archivé est {annee}.", "",
@@ -382,38 +427,97 @@ def votes_sur_les_comptes(cites, concept):
     return [" ".join(phrases) + " Voir les [fiches des sources](base/tables/sources.csv).", ""] if phrases else []
 
 
+def controles_budget(base, annee, recettes, depenses, solde):
+    """Recouper le solde annuel et les deux flux. Les séries de décembre incluent les prélèvements sur recettes."""
+    annuel = base.chiffre("ETAT_LF", "LOLF.SOLDE_BUDGET_GENERAL", annee, sources=("insee.t3107",))
+    psr = base.chiffre("ETAT_LF", "LOLF.BG_PRELEVEMENTS_SUR_RECETTES", annee, ("EUR",), sources=TEXTES)
+
+    def decembre(concept):
+        return base.chiffre("ETAT_LF", concept, annee + "-12", ("MIO_EUR",), sources=("insee.bdm-comptes-etat",))
+
+    return {"recettes": ecart_hors_arrondi(decembre("LOLF.BG_RECETTES_AVANT_PSR"), recettes, psr),
+            "dépenses": ecart_hors_arrondi(decembre("LOLF.BG_DEPENSES_Y_COMPRIS_PSR"), depenses, psr),
+            "solde": ecart_hors_arrondi(annuel, solde)}
+
+
 def partie_budget_etat(base, titres):
-    lois = ("senat.", "an.")
-    annees_ = sorted(set(base.annees("ETAT_LF", "LOLF.SOLDE_BUDGET_GENERAL_LFI", "MIO_EUR", sources=lois))
-                     | set(base.annees("ETAT_LF", "LOLF.SOLDE_BUDGET_GENERAL", "EUR", sources=lois)))
+    annees_ = sorted({a for c in BUDGET_GENERAL for a in base.annees("ETAT_LF", c, "EUR", sources=TEXTES)})
     if not annees_:
         return []
-    lignes = ["## Le budget de l'État : voté et exécuté", "",
-              "Le tableau compare le solde du budget général prévu par la loi de finances initiale au solde exécuté "
-              "que présente le projet de loi de règlement ou d'approbation des comptes, en milliards d'euros. "
-              "La comptabilité budgétaire et les comptes nationaux mesurent le déficit de l'État selon des règles "
-              "différentes.", "",
-              "| Année | Solde prévu par la loi de finances initiale | Solde exécuté | Exécuté − prévu |",
+    lignes = ["## Exécution du budget général de l'État", "",
+              "Montants nets constatés après clôture, fonds de concours compris, en milliards d'euros. "
+              "Ce tableau exclut les budgets annexes et les comptes spéciaux. "
+              "Le solde budgétaire et le déficit de l'État en comptabilité nationale suivent des règles différentes.", "",
+              "| Année | Recettes nettes | Dépenses nettes | Solde exécuté |",
               "|---|---:|---:|---:|"]
+    controles = {}
     for a in annees_:
-        prevu = base.valeur("ETAT_LF", "LOLF.SOLDE_BUDGET_GENERAL_LFI", a, ("MIO_EUR",), sources=lois)
-        execute = base.valeur("ETAT_LF", "LOLF.SOLDE_BUDGET_GENERAL", a, ("EUR",), sources=lois)
-        ecart = None if prevu is None or execute is None else execute - prevu
-        lignes.append(f"| {a} | {n(prevu, 1, True)} | {n(execute, 1, True)} | {n(ecart, 1, True)} |")
-    lignes += ["", "La dernière colonne est calculée ici. Les lois de finances rectificatives, que la base enregistre "
-               "aussi, révisent la prévision en cours d'année.", ""]
+        r, d, s = [base.chiffre("ETAT_LF", c, a, ("EUR",), sources=TEXTES) for c in BUDGET_GENERAL]
+        if None in (r, d, s) or len({l["fichier_id"] for l in (r, d, s)}) != 1:
+            raise ValueError(f"Budget général {a} incomplet ou issu de plusieurs éditions")
+        recettes, depenses, solde = (Decimal(l["valeur"]) for l in (r, d, s))
+        if recettes - depenses != solde:
+            raise ValueError(f"Budget général {a} incohérent avant arrondi")
+        lignes.append(f"| {a} | {fr(recettes / 10**9)} | {fr(depenses / 10**9)} | {fr(solde / 10**9, 1, True)} |")
+        controles[a] = controles_budget(base, a, r, d, s)
+    lignes += ["", "**Contrôle des résultats**", "",
+               "Pour chaque exercice, les recettes moins les dépenses redonnent le solde publié au centime près. "
+               "Le [tableau 3.107 de l'Insee](base/tables/chiffres/insee/t3107.csv) permet de vérifier le solde. "
+               "Pour comparer les recettes et les dépenses, on retranche des [cumuls de décembre de l'Insee]"
+               "(base/tables/chiffres/insee/bdm-comptes-etat.csv) les prélèvements sur recettes du compte annuel. "
+               "Ce second contrôle dépend donc en partie du compte vérifié.", "",
+               "| Poste | Concordance à l'arrondi près | Années sans comparaison possible |",
+               "|---|---:|---|"]
+    differences = []
+    for poste in ("recettes", "dépenses", "solde"):
+        compares = [a for a in annees_ if controles[a][poste] is not None]
+        manquants = [a for a in annees_ if a not in compares]
+        ecarts = [f"{a} ({fr(controles[a][poste], 3, True)} M€)" for a in compares if controles[a][poste]]
+        bilan = f"{len(compares) - len(ecarts)} sur {len(compares)}" if compares else "—"
+        lignes.append(f"| {poste.capitalize()} | {bilan} | {', '.join(manquants) or 'Aucune'} |")
+        if ecarts:
+            differences += ["", f"Pour le poste « {poste} », les écarts dépassent les arrondis en "
+                            + ", ".join(ecarts) + ". Le signe indique le sens de l'écart (Insee moins compte annuel)."]
+    lignes += differences
+    lignes += ["", "**Lecture des votes**", "",
+               "Après la clôture de l'exercice, le gouvernement présente les recettes et dépenses réalisées "
+               "dans un projet de loi de règlement ou d'approbation des comptes. Le Parlement peut rejeter "
+               "ce texte sans que cela remette en cause la réalité des opérations enregistrées.", ""]
     lignes += votes_sur_les_comptes(base.cites, "LOLF.SOLDE_BUDGET_GENERAL")
     return lignes + base.sources_citees(titres)
 
 
+def archive_previsions(base, titres):
+    """Conserver les prévisions initiales, y compris les années sans résultat, et le rapprochement historique."""
+    lignes = ["# Archives des prévisions du budget général de l'État", "",
+              "Document généré par `outils/synthetiser.py`. [Retour aux comptes constatés](../SYNTHESE.md).", "",
+              "Les trois premières colonnes de montants reprennent la loi de finances initiale, en milliards d'euros. "
+              "La comparaison utilise le solde exécuté du même exercice. Un tiret indique une valeur indisponible. "
+              "Les écarts sont calculés avant arrondi.", "",
+              "| Année | Recettes nettes prévues | Dépenses nettes prévues | Solde prévu | Solde exécuté | Exécuté − prévu |",
+              "|---|---:|---:|---:|---:|---:|"]
+    for a, budget in sorted(base.budgets_initiaux.items()):
+        base.cites.extend(budget.values())
+        r, d, s = (Decimal(budget[c]["valeur"]) / 1000 if c in budget else None for c in BUDGET_GENERAL)
+        resultat = base.chiffre("ETAT_LF", "LOLF.SOLDE_BUDGET_GENERAL", a, ("EUR",), sources=TEXTES)
+        execute = Decimal(resultat["valeur"]) / 10**9 if resultat else None
+        ecart = None if s is None or execute is None else execute - s
+        lignes.append(f"| {a} | {n(r)} | {n(d)} | {n(s, 1, True)} | {n(execute, 1, True)} | {n(ecart, 1, True)} |")
+    lignes += [""] + base.sources_citees(titres)
+    lignes += ["Les révisions en cours d'année et les autres projections restent accessibles dans les "
+               "[tables d'origine](../base/tables/chiffres/) et les [copies archivées](../base/archives/). "
+               "Le [rapport de cohérence](../controles/coherence.md) détaille les comparaisons budgétaires."]
+    return "\n".join(lignes) + "\n"
+
+
 def partie_secu(base, titres):
-    annees_ = base.annees("ROBSS", "COMPTES_SECU.RESULTAT_COMPTABLE")
+    annees_ = base.annees("ROBSS", "COMPTES_SECU.RESULTAT_COMPTABLE", sources=TEXTES)
     if not annees_:
         return []
     annee = annees_[-1]
-    lignes = [f"## La sécurité sociale : les régimes de base en {annee}", "",
-              "Les recettes, les dépenses et le résultat de l'ensemble des régimes obligatoires de base de sécurité "
-              "sociale, par branche, en milliards d'euros, d'après les tableaux d'équilibre présentés au Parlement. "
+    lignes = [f"## Régimes de base de la sécurité sociale en {annee}", "",
+              "Les tableaux d'équilibre présentés au Parlement après la clôture de l'exercice donnent les comptes "
+              "des régimes obligatoires de base par branche, en milliards d'euros. "
               "Les recettes et les dépenses de l'ensemble excluent les transferts entre branches. Les résultats "
               "des branches s'additionnent aux arrondis près.", "",
               "Le périmètre diffère de celui des administrations de sécurité sociale en comptabilité nationale. "
@@ -421,38 +525,48 @@ def partie_secu(base, titres):
               "et les régimes complémentaires de retraite.", "",
               "| Branche | Recettes | Dépenses | Résultat |", "|---|---:|---:|---:|"]
     for branche, libelle in BRANCHES:
-        v = lambda c: base.valeur("ROBSS", c, annee, fonction=branche)
+        v = lambda c: base.valeur("ROBSS", c, annee, fonction=branche, sources=TEXTES)
         lignes.append(f"| {libelle} | {n(v('COMPTES_SECU.RECETTES'))} | {n(v('COMPTES_SECU.DEPENSES'))} | "
                       f"{n(v('COMPTES_SECU.RESULTAT_COMPTABLE'), 1, True)} |")
-    fsv = base.valeur("ROBSS_FSV", "COMPTES_SECU.RESULTAT_COMPTABLE", annee)
+    fsv = base.valeur("ROBSS_FSV", "COMPTES_SECU.RESULTAT_COMPTABLE", annee, sources=TEXTES)
     if fsv is not None:
         lignes += ["", f"Avec le Fonds de solidarité vieillesse, le résultat est de {fr(fsv, 1, True)} milliards "
                    f"d'euros."]
-    lignes += ["", "Le résultat de l'ensemble des régimes de base, année par année :", "",
-               "| Année | " + " | ".join(annees_) + " |", "|---" * (len(annees_) + 1) + "|",
-               "| Résultat | " + " | ".join(n(base.valeur("ROBSS", "COMPTES_SECU.RESULTAT_COMPTABLE", a), 1, True)
-                                             for a in annees_) + " |", ""]
+    lignes += ["", "### Ensemble des régimes de base hors Fonds de solidarité vieillesse", "",
+               "Montants en milliards d'euros. Le [tableau 3.108 de l'Insee](base/tables/chiffres/insee/t3108.csv) "
+               "donne le résultat comptable du seul régime général. Il ne permet donc pas de vérifier directement "
+               "le résultat de l'ensemble des régimes de base.", "",
+               "| Année | Recettes | Dépenses | Résultat |", "|---|---:|---:|---:|"]
+    for a in annees_:
+        r, d, s = (base.valeur("ROBSS", "COMPTES_SECU." + c, a, sources=TEXTES)
+                   for c in ("RECETTES", "DEPENSES", "RESULTAT_COMPTABLE"))
+        lignes.append(f"| {a} | {n(r)} | {n(d)} | {n(s, 1, True)} |")
+    lignes.append("")
     lignes += votes_sur_les_comptes(base.cites, "COMPTES_SECU.RESULTAT_COMPTABLE")
     return lignes + base.sources_citees(titres)
 
 
 def partie_collectivites(base, titres):
-    ofgl = ("ofgl.annexe-2c", "ofgl.annexe-2d")
-    annees_ = base.annees("COLLECTIVITES_LOCALES_BP_BA", "COMPTES_LOCAUX.DEP_TOTALES_HORS_REMBOURSEMENTS", sources=ofgl)
+    perimetre_total = "COLLECTIVITES_LOCALES_BP_BA"
+    depenses = "COMPTES_LOCAUX.DEP_TOTALES_HORS_REMBOURSEMENTS"
+    annees_ = base.annees(perimetre_total, depenses, sources=OFGL)
     if not annees_:
         return []
     annee = annees_[-1]
+    statut = base.chiffre(perimetre_total, depenses, annee, sources=OFGL)["statut"]
     lignes = [f"## Les collectivités locales en {annee}", "",
-              "Les comptes des collectivités locales, budgets principaux et annexes consolidés, en milliards d'euros, "
-              "d'après l'Observatoire des finances et de la gestion publique locales. Ce sont leurs comptes propres, pas "
-              "le sous-secteur des comptes nationaux. Les versements entre niveaux s'annulent dans l'ensemble, qui n'est "
-              "donc pas la somme des niveaux.", "",
-              "| Niveau | Dépenses de fonctionnement | Dépenses d'investissement | Dépenses totales, hors "
-              "remboursements de dette | Dette |", "|---|---:|---:|---:|---:|"]
+              f"Les comptes {STATUTS[statut]}s de {annee} proviennent des comptes de gestion de la DGFiP, "
+              "regroupés par l'Observatoire des finances et de la gestion publique locales. Les montants, en "
+              "milliards d'euros, consolident les budgets principaux et annexes. Les transferts entre niveaux "
+              "s'annulent dans l'ensemble. Le périmètre diffère de celui des administrations publiques locales "
+              "en comptabilité nationale.", "",
+              "| Niveau | Recettes hors emprunts | Dépenses hors remboursements de dette | Dont fonctionnement "
+              "| Dont investissement |", "|---|---:|---:|---:|---:|"]
     for perimetre, libelle in NIVEAUX:
-        v = lambda c: base.valeur(perimetre, f"COMPTES_LOCAUX.{c}", annee, sources=ofgl)
-        lignes.append(f"| {libelle} | {n(v('DEP_FONCTIONNEMENT'))} | {n(v('DEP_INVESTISSEMENT'))} | "
-                      f"{n(v('DEP_TOTALES_HORS_REMBOURSEMENTS'))} | {n(v('DETTE'))} |")
+        v = lambda c: base.valeur(perimetre, f"COMPTES_LOCAUX.{c}", annee, sources=OFGL)
+        lignes.append(f"| {libelle} | {n(v('REC_TOTALES_HORS_EMPRUNTS'))} | "
+                      f"{n(v('DEP_TOTALES_HORS_REMBOURSEMENTS'))} | {n(v('DEP_FONCTIONNEMENT'))} | "
+                      f"{n(v('DEP_INVESTISSEMENT'))} |")
     return lignes + [""] + base.sources_citees(titres)
 
 
@@ -485,59 +599,115 @@ def partie_contenu(base):
               for t, c in [("fichiers_collectivites", "montants"), ("fichiers_comptes_individuels", "comptes"),
                            ("fichiers_balances_etat", "balance")]}
     communes = sum(int(f["communes"]) for f in lire("tables/fichiers_rei.csv"))
+    subventions = sum(int(f["projets"]) for f in lire("tables/fichiers_subventions.csv"))
     fichiers = {f["id"]: f for f in lire("tables/fichiers.csv")}
     balances = [f for f in lire("tables/fichiers_balances_collectivites.csv") if f["contenu"] == "balance"]
     locales = sum(int(f["lignes"]) for f in balances if not fichiers[f["fichier_id"]]["chemin"].startswith("releases/"))
     rangees = sum(int(f["lignes"]) for f in balances if fichiers[f["fichier_id"]]["chemin"].startswith("releases/"))
-    lignes += ["", "S'y ajoutent, lus dans les copies archivées quand la base se construit :", "",
+    lignes += ["", "Les archives contiennent aussi les données suivantes.", "",
                f"- {fr(copies['montants'], 0)} lignes de comptes, de fiscalité et de dotations de chaque collectivité "
-               f"locale, d'après l'OFGL ;",
-               f"- {fr(copies['comptes'], 0)} lignes de collectivités dans les comptes individuels de la DGFiP ;",
-               f"- {fr(copies['balance'], 0)} lignes des balances des comptes de l'État ;",
+               f"locale, d'après l'OFGL.",
+               f"- {fr(copies['comptes'], 0)} lignes de collectivités dans les comptes individuels de la DGFiP.",
+               f"- {fr(copies['balance'], 0)} lignes des balances des comptes de l'État.",
                f"- {fr(locales, 0)} lignes des balances comptables des départements et des régions, budget par budget "
-               f"et compte par compte, d'après la DGFiP ;",
+               f"et compte par compte, d'après la DGFiP.",
                f"- {fr(rangees, 0)} lignes des balances comptables des communes, des groupements à fiscalité propre, "
-               f"des syndicats et des établissements publics locaux, que la base ne reprend pas mais qu'elle lit et "
-               f"contrôle dans leurs copies, rangées dans les « Releases » de GitHub ;",
+               f"des syndicats et des établissements publics locaux. Ces lignes sont contrôlées directement dans "
+               f"les copies des « Releases » de GitHub et restent hors de la base SQLite.",
+               f"- {fr(subventions, 0)} lignes de projets dans les listes de subventions d'investissement de la DGCL.",
                f"- {fr(communes, 0)} lignes de communes dans le recensement des éléments d'imposition (REI).", "",
                f"Le tout repose sur {fr(len(lire('tables/fichiers.csv')), 0)} copies archivées des sources, dont "
                f"l'empreinte prouve qu'elles sont intactes. Le détail de chaque table est dans "
-               f"[base/README.md](base/README.md), les contrôles de cohérence dans "
-               f"[controles/coherence.md](controles/coherence.md)."]
+               f"[la documentation de la base](../base/README.md) et les contrôles dans "
+               f"[le rapport de cohérence](../controles/coherence.md)."]
     return lignes
 
 
-def synthese():
-    base = Base()
-    titres = {s["id"]: s["titre"] for s in lire("tables/sources.csv")}
+def indicateurs(base, titres):
+    lignes = ["# Indicateurs complémentaires et inventaire", "",
+              "Document généré par `outils/synthetiser.py`. Voir aussi la [synthèse des recettes et dépenses]"
+              "(../SYNTHESE.md) et les [archives des prévisions](../archives/PREVISIONS.md).", ""]
+    source = ("insee.t3101",)
+    annees_ = base.annees("S13", "PDE.GD", sources=source)
+    if annees_:
+        annee = annees_[-1]
+        lignes += ["## Dette publique et produit intérieur brut", "",
+                   "Dette au sens de Maastricht en fin d'année et PIB annuel en milliards d'euros courants.", "",
+                   "| Année | Dette | Dette en % du PIB | PIB | Statut du compte |", "|---|---:|---:|---:|---|"]
+        for a in annees_:
+            dette = base.chiffre("S13", "PDE.GD", a, sources=source)
+            part_pib = base.valeur("S13", "PDE.GD", a, ("PC_PIB",), sources=source)
+            pib = base.valeur("S1", "SEC2010.B1GQ", a, sources=source)
+            lignes.append(f"| {a} | {fr(Decimal(dette['valeur']))} | {n(part_pib)} | {n(pib)} | "
+                          f"{STATUTS[dette['statut']]} |")
+        lignes += ["", f"### Contribution des sous-secteurs à la dette en {annee}, en milliards d'euros", "",
+                   "| Sous-secteur | Dette |", "|---|---:|"]
+        for perimetre, libelle in SOUS_SECTEURS:
+            lignes.append(f"| {libelle} | {n(base.valeur(perimetre, 'PDE.GD', annee, sources=source))} |")
+        social, autre = (base.chiffre("S1314", "PDE.GD", annee, sources=(s,)) for s in ("insee.t3101", "insee.t3104"))
+        ecart = ecart_hors_arrondi(social, autre)
+        if ecart:
+            lignes += ["", f"Pour les administrations de sécurité sociale en {annee}, le tableau 3.104 donne "
+                       f"{fr(Decimal(autre['valeur']))} milliards d'euros. L'écart avec le tableau 3.101 repris "
+                       f"ci-dessus atteint {fr(abs(ecart), 0)} M€ et dépasse les arrondis."]
+        lignes += [""] + base.sources_citees(titres)
+    annees_ = base.annees("COLLECTIVITES_LOCALES_BP_BA", "COMPTES_LOCAUX.DETTE", sources=OFGL)
+    if annees_:
+        annee = annees_[-1]
+        lignes += [f"## Dette des collectivités locales en {annee}", "",
+                   "En milliards d'euros, selon les comptes propres des collectivités. Le périmètre et la définition "
+                   "de la dette diffèrent de ceux du tableau précédent.", "",
+                   "| Niveau | Dette | Statut du compte |", "|---|---:|---|"]
+        for perimetre, libelle in NIVEAUX:
+            dette = base.chiffre(perimetre, "COMPTES_LOCAUX.DETTE", annee, sources=OFGL)
+            montant = fr(Decimal(dette["valeur"])) if dette else "—"
+            statut = STATUTS[dette["statut"]] if dette else "—"
+            lignes.append(f"| {libelle} | {montant} | {statut} |")
+        lignes += [""] + base.sources_citees(titres)
+    lignes += partie_fonction_publique(base, titres) + partie_contenu(base)
+    return "\n".join(lignes) + "\n"
+
+
+def synthese(base=None, titres=None):
+    if base is None:
+        base = Base()
+    if titres is None:
+        titres = {s["id"]: s["titre"] for s in lire("tables/sources.csv")}
     annees_ = base.annees("S13", "SEC2010.TE", sources=("insee.t3215",))
     annee = annees_[-1] if annees_ else ""
     lignes = ["# Synthèse des comptes publics de la France", "",
-              "Fichier généré par `outils/synthetiser.py` à partir de la base : ne pas le modifier à la main.", "",
-              "Les tableaux reprennent les chiffres publiés dans la version archivée la plus récente de chaque source, "
-              "arrondis à l'affichage. Les parts en % d'un total, les écarts et les soldes de contrôle sont calculés "
-              "à partir des chiffres publiés. Un déficit s'écrit "
-              "avec le signe « − ». Pour relire un chiffre dans sa source, le chercher dans la table de la source "
-              "citée sous chaque tableau (`base/tables/chiffres/<producteur>/<tableau>.csv`), qui donne son emplacement "
-              "exact dans la copie archivée.", ""]
+              "La synthèse présente uniquement les **recettes et dépenses constatées** et les soldes correspondants "
+              "pour des exercices clos. Les comptes provisoires et semi-définitifs portent sur des années terminées. "
+              "Les organismes qui les publient peuvent encore les réviser.", "",
+              "Les [prévisions budgétaires](archives/PREVISIONS.md) sont conservées dans les archives. "
+              "La [dette, le PIB, les effectifs et l'inventaire de la base](annexes/INDICATEURS.md) figurent en annexe.", "",
+              "Les montants sont arrondis à l'affichage. Le signe « − » indique un déficit dans la colonne du solde. "
+              "Un tiret « — » indique une donnée indisponible.", ""]
     if annee:
         lignes += partie_essentiel(base, annee) + base.sources_citees(titres) + partie_histoire(base, titres)
         lignes += partie_sous_secteurs(base, annee, titres)
         lignes += partie_ventilation(
-            base, annee, f"Ce que les administrations dépensent : la nature des dépenses en {annee}",
+            base, annee, f"Dépenses par nature en {annee}",
             "Les dépenses de l'ensemble des administrations publiques selon leur nature.", NATURES, "SEC2010.TE", "S13",
             "insee.t3201", titres)
         lignes += partie_fonctions(base, titres)
         lignes += partie_ventilation(
-            base, annee, f"D'où vient l'argent : les recettes en {annee}",
+            base, annee, f"Recettes par nature en {annee}",
             "Les recettes de l'ensemble des administrations publiques.", RECETTES, "SEC2010.TR", "S13", "insee.t3201",
             titres)
         lignes += partie_prelevements(base, annee, titres)
     lignes += partie_budget_etat(base, titres) + partie_secu(base, titres) + partie_collectivites(base, titres)
-    lignes += partie_fonction_publique(base, titres) + partie_contenu(base)
+    lignes += ["## Retrouver un montant", "",
+               "Le script `outils/synthetiser.py` retient la dernière version admissible de chaque série publiée. "
+               "Les [tables des sources](base/tables/chiffres/) indiquent où relire chaque chiffre dans sa copie "
+               "archivée. Les pourcentages du total et les écarts sont calculés avant arrondi."]
     return "\n".join(lignes).rstrip("\n") + "\n"
 
 
 if __name__ == "__main__":
-    SYNTHESE.write_text(synthese(), encoding="utf-8")
-    print(f"écrit : {SYNTHESE.relative_to(RACINE)}")
+    base = Base()
+    titres = {s["id"]: s["titre"] for s in lire("tables/sources.csv")}
+    for chemin, rediger in ((SYNTHESE, synthese), (PREVISIONS, archive_previsions), (INDICATEURS, indicateurs)):
+        chemin.parent.mkdir(parents=True, exist_ok=True)
+        chemin.write_text(rediger(base, titres), encoding="utf-8")
+        print(f"écrit : {chemin.relative_to(RACINE)}")

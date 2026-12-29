@@ -25,6 +25,16 @@ def base_archivee(versions):
 
 
 class TestSoldes(unittest.TestCase):
+    def test_recoupement_budget_general_decembre_et_solde_annuel(self):
+        base = base_archivee({"senat.pjl16-643": "2017-07-18", "insee.t3107": "2026-05-27",
+                              "insee.bdm-comptes-etat": "2026-10-06"})
+        chiffres = [base.chiffre("ETAT_LF", c, "2016", ("EUR",)) for c in synthetiser.BUDGET_GENERAL]
+        controles = synthetiser.controles_budget(base, "2016", *chiffres)
+        self.assertEqual(round(controles["recettes"], 3), Decimal("52.143"))
+        self.assertEqual(controles["dépenses"], 0)
+        self.assertEqual(controles["solde"], 0)
+        self.assertTrue(all(v is None for v in synthetiser.controles_budget(base, "2008", *chiffres).values()))
+
     def test_arrondis_de_chaque_terme_et_du_solde(self):
         depenses, solde = chiffre("12.0000"), chiffre("-2.000", 3)
         # 0,05 + 0,05 + 0,5 = 0,60 million de marge, limite comprise.
