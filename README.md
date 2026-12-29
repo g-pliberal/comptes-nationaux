@@ -29,6 +29,21 @@ python3 outils/telecharger.py          # télécharge la dernière base publiée
 
 Elle se télécharge aussi à la main : les parties d'une publication, mises bout à bout, font un fichier xz ordinaire (`cat comptes.sqlite.xz.partie* | xz -d > comptes.sqlite`).
 
+## Protéger son identité avant un envoi
+
+Dans chaque nouvelle copie du projet, configurer Git avec son pseudonyme et l'adresse masquée fournie dans les [paramètres de messagerie de GitHub](https://github.com/settings/emails). Installer ensuite le contrôle local depuis la racine du dépôt.
+
+```sh
+git config --local user.name "VOTRE_PSEUDONYME"
+git config --local user.email "VOTRE_ADRESSE_GITHUB_NOREPLY"
+python3 outils/controler_confidentialite.py --installer
+python3 outils/controler_confidentialite.py
+```
+
+Le script installé dans `.git/hooks/pre-push` vérifie chaque version envoyée, y compris les versions intermédiaires. Il contrôle les noms et adresses des signatures, les messages, les chemins et les lignes de texte ajoutées. Il signale les adresses non masquées, les liens de conversation et certains formats de clés. Si le profil Git global contient un nom en plusieurs mots, il recherche aussi ces mots localement, sans les transmettre. Un changement de configuration ne corrige pas les signatures déjà enregistrées.
+
+GitHub exécute un second contrôle après réception, avant l'envoi des archives et la publication de la base. Il vérifie aussi le titre et la description des demandes de fusion, sans connaître le nom privé du contributeur. Il ne peut pas empêcher l'affichage initial sur GitHub. Vérifier séparément les documents binaires et leurs métadonnées.
+
 ## Vérifier
 
 ```sh

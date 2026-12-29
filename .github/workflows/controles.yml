@@ -7,10 +7,29 @@ on:
 # Une fois les grosses copies rangées, les trois contrôles tournent en même temps, chacun sur sa machine ; la base
 # n'est publiée que s'ils passent tous.
 jobs:
+  confidentialite:
+    name: Vérifier la confidentialité avant tout envoi aux « Releases »
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Contrôler la confidentialité des modifications
+        run: python3 outils/controler_confidentialite.py --github
+      - name: Tester le contrôle de confidentialité
+        run: PYTHONPATH=outils python3 -m unittest discover -s tests -p test_confidentialite.py
+
   # Les copies trop grosses pour le dépôt sont dans la Release « archives » : celles qui viennent d'être archivées y sont
   # jointes avant que les contrôles ne les lisent.
   ranger:
     name: Ranger les grosses copies dans les « Releases »
+    needs: confidentialite
     runs-on: ubuntu-latest
     # Une modification et sa demande de fusion lancent deux contrôles : ils rangent l'un après l'autre, pour ne pas créer
     # la Release ou joindre le même fichier en même temps.
