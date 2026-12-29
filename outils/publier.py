@@ -10,7 +10,7 @@
   (`cat comptes.sqlite.xz.partie* | xz -d > comptes.sqlite`) ;
 - `empreintes.csv`, l'empreinte du contenu de chaque table, à comparer à celle d'une base reconstruite ;
 - `publication.json`, la fiche de la publication : son étiquette (« base-2026-11-12-e8d2dff » : le jour et le commit
-  du dépôt dont vient la base), la taille et l'empreinte de la base et de chaque partie ;
+  du dépôt dont vient la base), la taille et l'empreinte de la base et de chaque partie, l'empreinte du schéma SQL ;
 - `notes.md`, le texte qui accompagne la publication.
 
 `telecharger.py` fait le chemin inverse et vérifie chaque empreinte.
@@ -24,7 +24,7 @@ import os
 import shutil
 import subprocess
 
-from commun import BASE, DEPOT, RACINE, aujourdhui, lire, maintenant
+from commun import BASE, DEPOT, RACINE, aujourdhui, empreinte_schema, lire, maintenant
 
 CONSTRUITE = BASE / "construite"
 SORTIE = BASE / "publication"
@@ -97,7 +97,8 @@ def notes(fiche, compressee, chiffres):
               "", "## Vérifier", "",
               "`empreintes.csv` donne l'empreinte du contenu de chaque table. Reconstruire la base au même commit "
               "(`python3 outils/construire.py`) écrit le même fichier dans `base/construite/` : les deux se comparent "
-              "ligne à ligne.", "",
+              "ligne à ligne. Dans `publication.json`, `base.schema_sha256` couvre les définitions SQL des tables, "
+              "vues, index et déclencheurs.", "",
               "| Fichier | Octets | SHA-256 |", "|---|---:|---|"]
     lignes += [f"| `{p['nom']}` | {p['octets']} | `{p['sha256']}` |" for p in fiche["parties"]]
     return "\n".join(lignes) + "\n"
@@ -126,7 +127,8 @@ def main():
     etiquette = f"base-{jour}" + (f"-{origine[:7]}" if origine else "")
     fiche = {"depot": DEPOT, "etiquette": etiquette, "titre": f"Base du {jour}", "commit": origine,
              "preparee_le": maintenant(),
-             "base": {"nom": NOM, "octets": base.stat().st_size, "sha256": empreinte.hexdigest()},
+             "base": {"nom": NOM, "octets": base.stat().st_size, "sha256": empreinte.hexdigest(),
+                      "schema_sha256": empreinte_schema(base)},
              "compression": "xz", "parties": parties.ecrites,
              "tables": [{"table": e["table"], "lignes": int(e["lignes"]), "sha256": e["sha256"]}
                         for e in lire(CONSTRUITE / "empreintes.csv")]}

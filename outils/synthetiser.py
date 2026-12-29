@@ -4,7 +4,7 @@
     python3 outils/synthetiser.py
 
 Écrit SYNTHESE.md à la racine du dépôt, à partir des tables de chiffres et des fiches des sources. Les tableaux
-reprennent les publications les plus récentes, arrondies à l'affichage. Les parts, les écarts et les soldes de
+reprennent les versions archivées les plus récentes, arrondies à l'affichage. Les parts, les écarts et les soldes de
 contrôle sont calculés ici. Un chiffre que la base n'a pas s'écrit « — ».
 """
 
@@ -16,6 +16,7 @@ from commun import RACINE, lire, ressources_chiffres
 
 SYNTHESE = RACINE / "SYNTHESE.md"
 EN_MILLIARDS = {"EUR": 1e-9, "K_EUR": 1e-6, "MIO_EUR": 1e-3, "MD_EUR": 1}
+STATUTS = {"provisoire": "provisoire", "semi_definitif": "semi-définitif", "definitif": "définitif"}
 
 SOUS_SECTEURS = [("S13111", "État"), ("S13112", "Organismes divers d'administration centrale"),
                  ("S1313", "Administrations publiques locales"), ("S1314", "Administrations de sécurité sociale"),
@@ -38,7 +39,9 @@ RECETTES = [("INSEE_APU.REC_IMPOTS_COTISATIONS", "Impôts et cotisations sociale
             ("SEC2010.D5REC", "dont impôts courants sur le revenu et le patrimoine (impôt sur le revenu, CSG, impôt sur "
                               "les sociétés…)", 1),
             ("SEC2010.D61REC", "dont cotisations sociales nettes", 1),
-            ("SEC2010.D91REC", "dont impôts en capital (droits de succession et de donation)", 1),
+            ("SEC2010.D91REC", "dont impôts en capital (notamment les droits de succession et de donation)", 1),
+            ("SEC2010.D733REC", "dont transferts de recettes fiscales", 1),
+            ("SEC2010.D995REC", "dont correction pour impôts et cotisations dus non recouvrables", 1),
             ("INSEE_APU.REC_PRODUCTION", "Recettes de production", 0),
             ("INSEE_APU.REC_REVENUS_PROPRIETE", "Revenus de la propriété", 0),
             ("INSEE_APU.REC_AUTRES_TRANSFERTS", "Autres transferts reçus", 0),
@@ -51,6 +54,7 @@ PRELEVEMENTS = [("INSEE_PO.COTISATIONS_EFFECTIVES", "Cotisations sociales effect
                 ("INSEE_PO.TAXE_FONCIERE", "Taxe foncière"),
                 ("INSEE_PO.TICPE", "Accises sur les produits énergétiques (TICPE)"),
                 ("INSEE_PO.DMTG", "Droits de succession et de donation"),
+                ("INSEE_PO.DROITS_ENREGISTREMENT", "Droits d'enregistrement (transactions immobilières et autres)"),
                 ("INSEE_PO.TAXE_SALAIRES", "Taxe sur les salaires"),
                 ("INSEE_PO.PO", "**Ensemble des prélèvements obligatoires**")]
 BRANCHES = [("COMPTES_SECU.MALADIE", "Maladie"), ("COMPTES_SECU.AT_MP", "Accidents du travail et maladies "
@@ -165,9 +169,8 @@ def partie_essentiel(base, annee):
                   f"{n(po('PC_PIB'))} |")
     lignes.append(f"| Produit intérieur brut | {n(base.valeur('S1', 'SEC2010.B1GQ', annee, sources=('insee.t3101',)))} | |")
     statut = base.chiffre("S13", "SEC2010.TE", annee, sources=("insee.t3215",))
-    etats = {"provisoire": "provisoires", "semi_definitif": "semi-définitifs", "definitif": "définitifs"}
-    if statut and statut["statut"] in etats:
-        lignes += ["", f"Les comptes de {annee} sont {etats[statut['statut']]}."]
+    if statut and statut["statut"] in STATUTS:
+        lignes += ["", f"Les comptes de {annee} sont {STATUTS[statut['statut']]}s."]
     return lignes + [""]
 
 
@@ -263,7 +266,44 @@ def partie_ventilation(base, annee, titre, intro, postes, total, perimetre, sour
     for concept, libelle, niveau in postes:
         v = base.valeur(perimetre, concept, annee, sources=(source,))
         lignes.append(f"| {retrait(libelle, niveau)} | {n(v)} | {part(v, reference)} |")
+    if postes == RECETTES:
+        lignes += note_impots(base, annee)
     return lignes + [""] + base.sources_citees(titres)
+
+
+def note_impots(base, annee):
+    """Rapprocher le sous-total et les postes affichés, y compris la correction signée de l'Insee."""
+    def chiffre(concept):
+        return base.chiffre("S13", concept, annee, sources=("insee.t3201",))
+
+    total = chiffre("INSEE_APU.REC_IMPOTS_COTISATIONS")
+    postes = {c: chiffre(c) for c, _, niveau in RECETTES if niveau}
+    ecart = ecart_hors_arrondi(total, *postes.values())
+    if ecart is None:
+        return ["", "Des données manquent pour vérifier le total des impôts et cotisations sociales."]
+    if ecart:
+        return ["", f"**À vérifier.** Le total des impôts et cotisations publié par l'Insee diffère de la somme des "
+                    f"postes de {fr(abs(ecart))} M€, au-delà des arrondis."]
+    correction = Decimal(postes.pop("SEC2010.D995REC")["valeur"])
+    brut = sum(Decimal(p["valeur"]) for p in postes.values())
+    return ["", f"En {annee}, les impôts et cotisations s'élèvent à {fr(brut, 3)} Md€ avant correction. "
+            f"L'Insee applique une correction de {fr(correction, 3, True)} Md€ pour les sommes non recouvrables, "
+            f"ce qui donne {fr(Decimal(total['valeur']), 3)} Md€."]
+
+
+def ecart_fonctions(base, annee):
+    """Comparer le total ventilé par fonction au montant de la série annuelle, pour le même exercice."""
+    def libelle(ligne):
+        return "total " + STATUTS[ligne["statut"]] if ligne["statut"] in STATUTS else "total"
+
+    fonctions, serie = (base.chiffre("S13", "SEC2010.TE", annee, sources=(s,))
+                        for s in ("insee.t3301", "insee.t3215"))
+    ecart = ecart_hors_arrondi(fonctions, serie)
+    if not ecart:
+        return []
+    sens = "supérieur" if ecart > 0 else "inférieur"
+    return ["", f"Pour {annee}, le {libelle(fonctions)} du tableau 3.301 est {sens} de {fr(abs(ecart))} M€ "
+            f"au {libelle(serie)} du tableau 3.215 repris dans la série annuelle."]
 
 
 def partie_fonctions(base, titres):
@@ -277,19 +317,22 @@ def partie_fonctions(base, titres):
     divisions = sorted((f for f in fonctions if len(f) == 4 and f.startswith("GF")), key=lambda f: -(v(f) or 0))
     lignes = [f"## À quoi sert la dépense : les fonctions en {annee}", "",
               f"La dépense de l'ensemble des administrations publiques selon les dix fonctions de la classification "
-              f"internationale COFOG, de la plus grande à la plus petite ; {annee} est la dernière année publiée.", "",
+              f"internationale COFOG, de la plus grande à la plus petite. La dernière année disponible dans le "
+              f"tableau 3.301 archivé est {annee}.", "",
               "| Fonction | Milliards d'euros | % du total |", "|---|---:|---:|"]
     lignes += [f"| {fonctions[f]} | {n(v(f))} | {part(v(f), total)} |" for f in divisions]
     lignes.append(f"| **Dépenses totales** | {n(total)} | {part(total, total)} |")
-    return lignes + [""] + base.sources_citees(titres)
+    return lignes + ecart_fonctions(base, annee) + [""] + base.sources_citees(titres)
 
 
 def partie_prelevements(base, annee, titres):
     v = lambda c: base.valeur("S13_S212", c, annee, sources=("insee.t3217",))
     total = v("INSEE_PO.PO")
     lignes = [f"## Les principaux prélèvements en {annee}", "",
-              "Les plus gros impôts et cotisations, tous bénéficiaires confondus, institutions de l'Union européenne "
-              "comprises.", "", "| | Milliards d'euros | % des prélèvements obligatoires |", "|---|---:|---:|"]
+              "Une sélection d'impôts et de cotisations, tous bénéficiaires confondus. Pour passer des impôts et "
+              "cotisations sociales du tableau précédent aux prélèvements obligatoires, on retranche les cotisations "
+              "sociales imputées et les crédits d'impôt et on ajoute les impôts perçus par l'Union européenne.", "",
+              "| | Milliards d'euros | % des prélèvements obligatoires |", "|---|---:|---:|"]
     lignes += [f"| {libelle} | {n(v(c))} | {part(v(c), total)} |" for c, libelle in PRELEVEMENTS]
     return lignes + [""] + base.sources_citees(titres)
 
@@ -371,7 +414,11 @@ def partie_secu(base, titres):
     lignes = [f"## La sécurité sociale : les régimes de base en {annee}", "",
               "Les recettes, les dépenses et le résultat de l'ensemble des régimes obligatoires de base de sécurité "
               "sociale, par branche, en milliards d'euros, d'après les tableaux d'équilibre présentés au Parlement. "
-              "Les transferts entre branches s'annulent dans l'ensemble, qui n'est donc pas la somme des branches.", "",
+              "Les recettes et les dépenses de l'ensemble excluent les transferts entre branches. Les résultats "
+              "des branches s'additionnent aux arrondis près.", "",
+              "Le périmètre diffère de celui des administrations de sécurité sociale en comptabilité nationale. "
+              "Les régimes de base comprennent le régime des fonctionnaires de l'État et excluent l'assurance chômage "
+              "et les régimes complémentaires de retraite.", "",
               "| Branche | Recettes | Dépenses | Résultat |", "|---|---:|---:|---:|"]
     for branche, libelle in BRANCHES:
         v = lambda c: base.valeur("ROBSS", c, annee, fonction=branche)
@@ -417,9 +464,11 @@ def partie_fonction_publique(base, titres):
     reperes = [a for a in annees_ if a == annees_[0] or a == annees_[-1] or int(a) % 5 == 0]
     v = lambda p, a: base.valeur(p, concept, a, ("K_PERSONNES",))
     lignes = ["## La fonction publique", "",
-              "Les agents des trois versants de la fonction publique au 31 décembre, en milliers de personnes, hors "
-              "bénéficiaires de contrats aidés, d'après la DGAFP. La série a des ruptures, que disent les notes des "
-              "chiffres.", "", "| Versant | " + " | ".join(reperes) + " |", "|---" + "|---:" * len(reperes) + "|"]
+              "Les agents des trois versants de la fonction publique au 31 décembre en France hors Mayotte, en milliers "
+              "de personnes, hors bénéficiaires de contrats aidés. La DGAFP reconstitue chaque série séparément pour les "
+              "années anciennes. La somme des trois versants peut donc différer du total publié. Les notes des chiffres "
+              "précisent les ruptures de série.", "", "| Versant | " + " | ".join(reperes) + " |",
+              "|---" + "|---:" * len(reperes) + "|"]
     lignes += [f"| {libelle} | " + " | ".join(n(v(p, a), 0) for a in reperes) + " |" for p, libelle in VERSANTS]
     return lignes + [""] + base.sources_citees(titres)
 
@@ -427,7 +476,7 @@ def partie_fonction_publique(base, titres):
 def partie_contenu(base):
     lignes = ["## Ce que contient la base", "",
               f"{fr(base.nombre, 0)} chiffres enregistrés un par un, chacun avec sa fiche d'identité et l'endroit exact où "
-              f"le relire dans la copie archivée de sa source :", "",
+              f"le relire dans la copie archivée de sa source. Les années couvertes comprennent les prévisions.", "",
               "| Producteur | Publications | Chiffres | Années couvertes |", "|---|---:|---:|---|"]
     for producteur, (sources, nombre, annees_) in sorted(base.par_producteur.items(), key=lambda p: -p[1][1]):
         lignes.append(f"| {PRODUCTEURS.get(producteur, producteur)} | {len(sources)} | {fr(nombre, 0)} | "
@@ -465,7 +514,7 @@ def synthese():
     annee = annees_[-1] if annees_ else ""
     lignes = ["# Synthèse des comptes publics de la France", "",
               "Fichier généré par `outils/synthetiser.py` à partir de la base : ne pas le modifier à la main.", "",
-              "Les tableaux reprennent les chiffres publiés dans la version la plus récente de chaque source, "
+              "Les tableaux reprennent les chiffres publiés dans la version archivée la plus récente de chaque source, "
               "arrondis à l'affichage. Les parts en % d'un total, les écarts et les soldes de contrôle sont calculés "
               "à partir des chiffres publiés. Un déficit s'écrit "
               "avec le signe « − ». Pour relire un chiffre dans sa source, le chercher dans la table de la source "

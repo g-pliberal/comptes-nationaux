@@ -162,7 +162,7 @@ Selon la source :
 1. On ajoute, on n'efface jamais : une nouvelle version d'un chiffre est une nouvelle ligne. Un chiffre qu'une nouvelle version de la source reprend à l'identique n'est pas enregistré une seconde fois : il garde sa version d'origine. Importer de nouveau un fichier n'ajoute rien. Un import qui trouverait, pour un même identifiant, une valeur différente de celle déjà enregistrée s'arrête.
 2. Un chiffre publié par une source renvoie à une copie archivée ; un chiffre cité renvoie à l'endroit exact chez celui qui le cite ; un chiffre calculé renvoie à sa recette dans `calculs.csv`.
 3. Une erreur d'enregistrement se corrige dans la ligne et s'inscrit dans `corrections.csv`, avec sa date et sa raison.
-4. Rien n'entre dans la base sans passer le contrôle `python3 outils/valider.py`. Il vérifie les schémas, les références, la concordance de chaque identifiant avec sa fiche et l'intégrité des copies archivées. Il relit aussi chaque chiffre publié dans sa copie archivée et refuse toute valeur différente, et relit chaque copie des comptes de chaque collectivité, de l'OFGL comme de la DGFiP, chaque balance des comptes de l'État, chaque fichier du REI et chaque liste d'organismes, qui doit redonner son inscription.
+4. Rien n'entre dans la base sans passer le contrôle `python3 outils/valider.py`. Il vérifie les schémas, les références, la concordance de chaque identifiant avec sa fiche et l'intégrité des copies archivées. Il relit aussi chaque chiffre publié dans sa copie archivée et refuse toute valeur différente ou impossible à relire. Les séries SDMX de l'Insee doivent identifier chaque série et chaque période sans doublon. Le contrôle relit aussi les comptes des collectivités, les balances des comptes de l'État, les fichiers du REI et les listes de subventions et d'organismes, qui doivent redonner leur inscription.
 5. Un importateur ne laisse rien de côté en silence : une ligne, un code ou un texte de la source sans correspondance dans la base arrête l'import. Seules les cellules vides ou marquées non disponibles (« nd », « N.D. »), et les zéros qu'un tableau porte sur une ligne sans libellé de chiffre (ligne de séparation, d'unité, de côté d'un compte), ne deviennent pas des chiffres, et l'import dit combien il en a rencontré.
 
 Ces règles appliquent la [charte d'indépendance](../CHARTE.md).
@@ -230,13 +230,15 @@ La veille ne modifie rien. Elle signale :
 - un jeu de données modifié sur son portail (data.ofgl.fr, data.economie.gouv.fr, data.drees) : la date de modification qu'annonce le portail est plus récente que celle sous laquelle ses copies ont été archivées, ou qu'une pièce jointe n'a été téléchargée ; rien n'est téléchargé ;
 - un fichier dont le contenu a changé : toute autre adresse est téléchargée de nouveau, et son empreinte comparée à celle de la copie ; une réponse que le serveur compose à chaque requête (séries SDMX de l'Insee, JSON-stat d'Eurostat) est comparée sans l'heure qu'il y inscrit ;
 - un nouveau millésime : dans une série de jeux millésimés (les comptes individuels de la DGFiP), un jeu d'une année plus récente que celles que la base a archivées ;
-- une adresse qui n'existe plus.
+- une adresse qui n'existe plus ou une source temporairement impossible à vérifier.
+
+Pour les classeurs XLSX et les séries SDMX de l'Insee qui ont changé, la veille compte les valeurs numériques ajoutées, retirées ou modifiées, par feuille et cellule ou par série et période. Un changement de disposition peut déplacer des cellules. Ces alertes appellent une comparaison des éditions avant import.
 
 Elle ne voit pas une nouvelle édition publiée à une nouvelle adresse : un tableau de l'Insee change d'adresse à chaque campagne de comptes, une loi de finances est un nouveau texte.
 
 Un jeu de données peut avoir changé sans que chacun de ses exports ait changé. En archivant de nouveau un export identique à sa copie, `archiver.py` n'inscrit pas de doublon : il inscrit dans `tables/verifications.csv` que la copie est encore à jour à la date qu'annonce la source, et la veille ne la signale plus.
 
-GitHub lance la veille chaque lundi (`.github/workflows/veille.yml`) et tient à jour un ticket « Sources à revoir », qu'il ferme quand il n'y a plus rien à revoir.
+GitHub lance la veille chaque lundi (`.github/workflows/veille.yml`) et tient à jour un ticket « Sources à revoir ». La veille limite ses tentatives pour ne pas rester bloquée sur un serveur indisponible. Le ticket reste ouvert si la vérification est incomplète.
 
 Cité par un tiers : déclarer la source, puis ajouter la ligne dans `tables/chiffres/tiers.csv` avec l'endroit exact où figure le chiffre, et lancer le contrôle. Le contrôle refuse un identifiant qui ne correspond pas à la fiche.
 
@@ -287,7 +289,7 @@ python3 outils/construire.py   # ou la construit à partir des tables et des cop
 
 La base se télécharge sans la reconstruire : chaque fois qu'elle change sur la branche principale et que les contrôles passent, GitHub la publie dans les « Releases » du dépôt, compressée (xz) et découpée en parties de moins de 2 Go, la limite d'un fichier de « Release ». `telecharger.py` prend la dernière publication, ou celle de l'étiquette donnée (`--version base-2026-11-12-e8d2dff`), vérifie l'empreinte de chaque partie, puis celle de la base décompressée. À la main : `cat comptes.sqlite.xz.partie* | xz -d > comptes.sqlite`.
 
-Chaque publication dit de quel commit du dépôt elle vient et donne, dans `empreintes.csv`, l'empreinte du contenu de chaque table. Reconstruire la base au même commit écrit le même fichier : qui veut vérifier la base publiée la reconstruit et compare les deux. `python3 outils/publier.py` prépare les fichiers d'une publication à partir d'une base construite.
+Chaque publication indique de quel commit elle vient et donne dans `empreintes.csv` l'empreinte du contenu de chaque table. Reconstruire la base au même commit permet de comparer ces empreintes. `python3 outils/publier.py` inscrit aussi dans `publication.json` une empreinte des définitions SQL (`base.schema_sha256`). Une modification de vue ou d'index déclenche ainsi une nouvelle publication même si les données sont identiques. Le téléchargement vérifie cette empreinte lorsqu'elle est présente.
 
 La base SQLite s'ouvre avec n'importe quel outil SQLite (par exemple DB Browser for SQLite). Elle contient une table par fichier de `tables/`, toutes les familles de chiffres étant réunies dans `chiffres`, et trois vues :
 
@@ -312,6 +314,13 @@ Pour les communes, la construction et le rapport comparent les deux identifiants
 | `hors_champ` | Le bénéficiaire déclaré est d'un autre type que « commune ». |
 
 Les champs `commune`, `siren` et `nom` conservent les indications de la source. La clé `beneficiaire` reprend le code Insee d'une commune, à défaut le numéro Siren, et reste vide en cas de conflit ou d'ambiguïté. Les totaux incluent tous les montants lisibles. Dans `fichiers_subventions`, les nombres de bénéficiaires et de projets sans bénéficiaire désigné décrivent toujours la déclaration d'origine, avant rapprochement.
+
+Deux colonnes de la table et de la vue permettent de retrouver les projets à examiner.
+
+- `insee_selon_nom` donne le code d'une autre commune quand le nom déclaré lui correspond sans ambiguïté dans le même département et le même exercice, alors que les deux identifiants concordent. Cette piste ne modifie pas `beneficiaire`. Une valeur vide ne garantit pas que le nom soit correct.
+- `repetition_de` indique le numéro de la première ligne aux douze champs identiques dans le même fichier. Il reste vide pour la première occurrence. Il faut vérifier les décisions d'attribution avant de conclure à un doublon.
+
+Le [rapport de cohérence](../controles/coherence.md#vérification-des-communes-bénéficiaires) détaille les comparaisons. Une ligne peut aussi être signalée parce que `subvention > cout_ht`. Les contrôles portent sur les engagements déclarés et ne renseignent pas sur les paiements.
 
 Les comptes individuels de la DGFiP ont les leurs : `comptes_individuels`, une ligne par collectivité, exercice et variable, qui ne porte que le numéro de ligne de sa copie dans `fichiers_comptes_individuels` (`lot`), le code de la collectivité (code Insee d'une commune, numéro Siren d'un groupement, numéro de département ou de région selon la DGFiP), le numéro de ligne de sa variable dans `variables_comptes_individuels` (`variable`) et sa valeur, en milliers d'euros, ou en pour cent pour un taux ; `fiches_individuelles`, le nom, le département, la région, la population et la strate de chaque collectivité, chaque exercice. La vue `v_comptes_individuels` réunit le tout, avec la grandeur, le libellé et le concept de chaque variable, pour la version la plus récente de chaque exercice. Les balances des comptes de l'État ont aussi les leurs : `balances_etat`, une ligne par ligne de chaque balance, avec le numéro de ligne de sa copie dans `fichiers_balances_etat` (`lot`), le compte, la mission et son libellé, le programme, la nature budgétaire, le ministère, le numéro de ligne de son indicateur de synthèse dans `indicateurs_balances_etat` (`indicateur`), le sous-poste, l'indicateur de détail et le solde en euros ; `plan_comptable_etat`, le libellé de chaque compte et de chaque regroupement de comptes du plan comptable de l'État. La vue `v_balances_etat` réunit le tout pour la version la plus récente de chaque exercice, avec le libellé de chaque compte dans le plan le plus récent, la catégorie, le poste, la ligne des états financiers que la ligne alimente, et son montant dans le sens de cette ligne (`montant`, le solde multiplié par le signe de l'indicateur). Les balances comptables des collectivités ont les leurs : `balances_collectivites`, une ligne par budget, exercice et compte, avec le numéro de ligne de sa copie dans `fichiers_balances_collectivites` (`lot`), le SIRET du budget, le compte et ses dix montants en euros (balance d'entrée, opérations budgétaires, non budgétaires et d'ordre, au débit et au crédit, solde de sortie débiteur et créditeur) ; `budgets_balances`, la fiche de chaque budget, chaque exercice (numéro Siren de sa collectivité, libellé, type, nomenclature, catégorie, département et région) ; elles ne portent que les balances des départements et des régions, celles rangées dans la Release `archives` se lisant dans leurs copies. La vue `v_balances_collectivites` réunit le tout pour la version la plus récente de chaque exercice, avec le solde (débiteur moins créditeur). Avec ces comptes, ces dotations, cette fiscalité, les impositions du REI, les comptes individuels et les balances de l'État et des collectivités, la base construite pèse environ 6,4 gigaoctets.
 
@@ -529,15 +538,25 @@ WHERE source_id = 'ofgl.base-departements-consolidee' AND exercice = '2024'
 ORDER BY montant DESC;
 ```
 
-Ou les dépenses totales des budgets principaux de chaque jeu de comptes consolidés en 2024, en milliards d'euros, somme des collectivités sans compter deux fois la métropole de Lyon, la Ville de Paris et les maisons départementales des personnes handicapées :
+Les dépenses totales des budgets principaux en 2024 sont regroupées par jeu de comptes consolidés, en milliards d'euros. Pour un même exercice et un même agrégat, chaque numéro Siren compte une seule fois.
+
+En cas de doublon, on retient la Ville de Paris dans le jeu des communes, la métropole de Lyon dans celui des groupements à fiscalité propre et les maisons départementales des personnes handicapées dans celui des syndicats. La requête conserve aussi Île-de-France Mobilités, qui figure uniquement dans le jeu des établissements publics locaux malgré sa catégorie « SYND » en 2024.
 
 ```sql
+WITH depenses AS (
+  SELECT source_id, montant_bp,
+         row_number() OVER (
+           PARTITION BY exercice, concept_id, siren
+           ORDER BY CASE WHEN source_id IN ('ofgl.base-communes-consolidee', 'ofgl.base-gfp-consolidee',
+                                            'ofgl.base-syndicats-consolidee') THEN 1 ELSE 2 END, source_id
+         ) AS rang
+  FROM v_comptes_collectivites
+  WHERE exercice = '2024' AND concept_id = 'COMPTES_LOCAUX.DEP_TOTALES'
+)
 SELECT source_id, count(*) AS collectivites, round(sum(montant_bp) / 1e9, 3) AS milliards
-FROM v_comptes_collectivites
-WHERE exercice = '2024' AND concept_id = 'COMPTES_LOCAUX.DEP_TOTALES'
-  AND NOT (source_id = 'ofgl.base-departements-consolidee' AND categorie <> 'DEPT')
-  AND NOT (source_id = 'ofgl.base-epl-consolidee' AND categorie <> 'EPL')
-GROUP BY source_id;
+FROM depenses
+WHERE rang = 1
+GROUP BY source_id ORDER BY source_id;
 ```
 
 Ou les participations que chaque SDIS a reçues des départements, des communes et des groupements à fiscalité propre en 2024, budget principal, en millions d'euros :
@@ -601,10 +620,11 @@ WHERE exercice = '2025'
 GROUP BY taxe, destinataire ORDER BY taxe, destinataire;
 ```
 
-Ou ce que la taxe d'habitation a rapporté chaque année, à chacun de ses destinataires, en milliards d'euros, d'après le REI :
+Le produit annuel de la taxe d'habitation est présenté par destinataire, en milliards d'euros. Le REI donne les montants en francs jusqu'en 2001 et en euros à partir de 2002. La requête convertit les francs au taux fixe de 6,55957 francs pour un euro. Les données de 2023 sont partielles.
 
 ```sql
-SELECT exercice, taxe, destinataire, round(sum(produit) / 1e9, 2) AS milliards
+SELECT exercice, taxe, destinataire,
+       round(sum(CASE monnaie WHEN 'FRF' THEN produit / 6.55957 WHEN 'EUR' THEN produit END) / 1e9, 2) AS milliards
 FROM v_impositions_rei
 WHERE taxe IN ('TH', 'THRS', 'THLV')
 GROUP BY exercice, taxe, destinataire ORDER BY exercice, taxe, milliards DESC;
@@ -619,21 +639,23 @@ WHERE exercice = '2025' AND niveau = 'commune' AND collectivite = '13055'
 ORDER BY montant DESC;
 ```
 
-Pour comparer les communes, on peut retenir seulement les projets dont les deux identifiants concordent. Cette sélection exclut les dossiers incomplets ou non vérifiables. Voici le résultat pour Marseille, par dotation, en euros.
+Pour comparer les communes, on peut retenir les projets dont les deux identifiants concordent et dont le nom ne signale pas une autre commune. Cette sélection exclut aussi les dossiers incomplets ou non vérifiables. Voici le résultat pour Marseille, par dotation, en euros. Les éventuelles répétitions restent comptées.
 
 ```sql
 SELECT exercice, dispositif, COUNT(*) AS projets, SUM(subvention) AS subventions
 FROM v_subventions_investissement
-WHERE beneficiaire = '13055' AND controle_commune = 'concordant'
+WHERE beneficiaire = '13055' AND controle_commune = 'concordant' AND insee_selon_nom IS NULL
 GROUP BY exercice, dispositif ORDER BY exercice, dispositif;
 ```
 
-Pour retrouver les projets dont les codes désignent deux communes différentes, on peut consulter le [détail des conflits](../controles/subventions_conflits.csv) ou interroger la base.
+Pour examiner les quatre types d'alertes dans une même liste sans compter deux fois une ligne qui cumule plusieurs alertes, on peut interroger la base.
 
 ```sql
-SELECT exercice, fichier_id, ligne_source, nom, commune, siren, intitule, subvention
+SELECT exercice, fichier_id, ligne_source, nom, commune, siren, controle_commune,
+       insee_selon_nom, repetition_de, intitule, cout_ht, subvention
 FROM v_subventions_investissement
-WHERE controle_commune = 'conflit'
+WHERE controle_commune = 'conflit' OR insee_selon_nom IS NOT NULL
+   OR repetition_de IS NOT NULL OR subvention > cout_ht
 ORDER BY exercice, ligne_source;
 ```
 

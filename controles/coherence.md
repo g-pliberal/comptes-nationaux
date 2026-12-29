@@ -2537,6 +2537,8 @@ Ce que la source donne mal, que l'import compte sans le corriger : un bénéfici
 | 2024 | 2025-07-21 | 22 114 | 300 | 3 | 12 |
 | 2025 | 2026-07-24 | 20 281 | 262 | 0 | 0 |
 
+Le [détail des dépassements](subventions_depassements.csv) donne le coût hors taxe et la subvention de chaque projet concerné.
+
 #### Vérification des communes bénéficiaires
 
 Pour chaque projet de type « commune », on recherche le code Insee et le numéro Siren dans la liste des communes de l'OFGL du même exercice. Il y a conflit si les deux codes désignent chacun une commune différente sans ambiguïté. Les autres types de bénéficiaires sont hors de ce contrôle.
@@ -2555,6 +2557,26 @@ Pour chaque projet de type « commune », on recherche le code Insee et le numé
 Une paire incomplète comporte un code absent ou mal formé. Un code inconnu est absent de la liste et un code ambigu y correspond à plusieurs communes. Les montants lisibles restent tous dans les totaux. En cas de conflit ou d'ambiguïté, la base conserve les deux codes et laisse la clé `beneficiaire` vide. Seul l'état `concordant` confirme la correspondance des deux codes.
 
 Le [détail des conflits](subventions_conflits.csv) permet de retrouver chaque projet dans la copie de la DGCL. Le numéro de ligne compte les enregistrements CSV à partir de 1 pour l'en-tête. Ces écarts portent sur l'identité du bénéficiaire et ne prouvent aucune perte d'argent.
+
+#### Noms à vérifier et lignes répétées
+
+Même si les codes concordent, le [nom déclaré](subventions_noms.csv) peut correspondre à une autre commune. On signale seulement une correspondance unique dans la liste OFGL du même exercice et du même département, lorsque les deux sources s'accordent sur ce département. On neutralise la casse, les accents, les ligatures, la ponctuation, les espaces multiples et les préfixes « commune », « commune de » et « commune d' ». Ce rapprochement ne change aucune attribution.
+
+Pour tous les types de bénéficiaires, le [détail des répétitions](subventions_repetitions.csv) relie chaque ligne identique sur les douze champs bruts à sa première apparition dans le fichier. Seules les occurrences après la première figurent dans les colonnes des répétitions. Une répétition ne prouve pas un double paiement. Les contrôles peuvent se recouper et les totaux conservent toutes les lignes.
+
+| Exercice | Noms à vérifier | Engagements concernés (€) | Répétitions | Engagements répétés (€) |
+|---|---:|---:|---:|---:|
+| 2018 | 240 | 13 963 877,02 | 1 | 280 000,00 |
+| 2019 | 218 | 14 373 602,78 | 0 | 0,00 |
+| 2020 | 231 | 16 349 517,23 | 0 | 0,00 |
+| 2021 | 677 | 48 375 063,97 | 11 | 459 293,60 |
+| 2022 | 449 | 23 927 537,67 | 3 | 615 000,00 |
+| 2023 | 264 | 18 452 419,18 | 1 | 200 000,00 |
+| 2024 | 107 | 4 832 161,39 | 1 | 300 000,00 |
+| 2025 | 51 | 2 971 742,00 | 0 | 0,00 |
+| Total | 2 237 | 143 245 921,24 | 17 | 1 854 293,60 |
+
+Sur 214 031 lignes, **2 497** présentent au moins une des quatre alertes détaillées (conflit de codes, nom à vérifier, répétition ou subvention supérieure au coût). Ce chiffre inclut les lignes cumulant plusieurs alertes (2).
 
 Les bénéficiaires de 2025, selon leur type dans la source :
 

@@ -3,6 +3,7 @@
 import bisect
 import bz2
 import concurrent.futures
+import contextlib
 import csv
 import datetime
 import hashlib
@@ -14,6 +15,7 @@ import math
 import os
 import pathlib
 import re
+import sqlite3
 import struct
 import sys
 import unicodedata
@@ -172,6 +174,17 @@ def empreinte_et_taille(chemin):
             h.update(bloc)
             n += len(bloc)
     return h.hexdigest(), n
+
+
+def empreinte_schema(chemin):
+    """Empreinte des définitions SQL, y compris les vues et index, indépendamment de l'ordre de création
+    et des statistiques que SQLite calcule avec ANALYZE."""
+    with contextlib.closing(sqlite3.connect(chemin.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+        definitions = db.execute("""
+            SELECT type, name, sql FROM sqlite_master
+            WHERE sql IS NOT NULL AND name NOT GLOB 'sqlite_*'
+            ORDER BY type, name""").fetchall()
+    return hashlib.sha256(json.dumps(definitions, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
 def empreinte(chemin):
@@ -968,12 +981,23 @@ def date_html(texte):
 
 def lire_sdmx(chemin):
     """Série SDMX 2.1 de l'Insee (StructureSpecificData) : {idbank: (attributs de la série, {période: attributs de
-    l'observation})}."""
+    l'observation})}. Refuser une clé absente ou répétée avant qu'une valeur en écrase une autre."""
     series = {}
     for serie in ET.parse(chemin).getroot().iter():
-        if serie.tag.split("}")[-1] == "Series":
-            observations = {o.get("TIME_PERIOD"): dict(o.attrib) for o in serie if o.tag.split("}")[-1] == "Obs"}
-            series[serie.get("IDBANK")] = (dict(serie.attrib), observations)
+        if serie.tag.split("}")[-1] != "Series":
+            continue
+        identifiant = serie.get("IDBANK", "").strip()
+        if not identifiant or identifiant in series:
+            raise ValueError(f"SDMX : identifiant de série absent ou répété ({identifiant})")
+        observations = {}
+        for obs in serie:
+            if obs.tag.split("}")[-1] != "Obs":
+                continue
+            periode = obs.get("TIME_PERIOD", "").strip()
+            if not periode or periode in observations:
+                raise ValueError(f"SDMX {identifiant} : période absente ou répétée ({periode})")
+            observations[periode] = dict(obs.attrib)
+        series[identifiant] = (dict(serie.attrib), observations)
     return series
 
 

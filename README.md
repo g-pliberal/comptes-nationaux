@@ -6,7 +6,18 @@ Chaque chiffre est enregistré avec sa fiche d'identité et sa source, et chaque
 
 Pour commencer : la [synthèse](SYNTHESE.md) donne les grands chiffres des comptes publics en quelques tableaux, chacun avec sa source.
 
-La synthèse signale les écarts entre les tableaux de l'Insee et précise le sort des projets de loi sur les comptes. Avant de comparer les subventions par commune, consulter la [liste des projets dont les identifiants se contredisent](controles/subventions_conflits.csv).
+La synthèse signale les écarts entre les tableaux de l'Insee et précise le sort des projets de loi sur les comptes.
+
+Avant de comparer les subventions par commune, consulter les [contrôles des subventions](controles/coherence.md#vérification-des-communes-bénéficiaires). On peut retrouver chaque ligne signalée dans sa copie d'origine.
+
+| Point à vérifier | Liste des projets |
+|---|---|
+| Le code Insee et le numéro Siren désignent deux communes différentes | [Conflits entre codes](controles/subventions_conflits.csv) |
+| Les codes concordent mais le nom correspond à une autre commune du département | [Noms à vérifier](controles/subventions_noms.csv) |
+| Les douze champs d'une ligne sont identiques à ceux d'une ligne antérieure du fichier | [Répétitions](controles/subventions_repetitions.csv) |
+| La subvention dépasse le coût hors taxe déclaré | [Dépassements](controles/subventions_depassements.csv) |
+
+Une ligne peut figurer dans plusieurs listes. Les montants sont des engagements. Ces alertes ne prouvent ni une erreur d'attribution ni un double paiement. La base conserve toutes les lignes et tous les montants lisibles.
 
 ## Contenu
 
@@ -53,7 +64,7 @@ python3 outils/valider.py              # contrôle les tables, les références 
 python3 outils/controler_coherence.py  # refait le rapport de cohérence des sources
 python3 outils/synthetiser.py          # refait la synthèse
 python3 outils/construire.py           # construit la base SQLite interrogeable
-PYTHONPATH=outils python3 tests/verifier_base.py  # vérifie les totaux et les conflits de la base construite
+PYTHONPATH=outils python3 tests/verifier_base.py  # compare les totaux et les alertes de la base aux listes de contrôle
 ```
 
 Le contrôle, le rapport de cohérence et la construction lisent plusieurs copies archivées à la fois, sur tous les processeurs de la machine (`PROCESSUS=1` devant la commande pour n'en utiliser qu'un, avec moins de mémoire) ; leurs résultats ne dépendent pas du nombre de processeurs. Les mêmes contrôles tournent sur GitHub à chaque modification, en même temps sur plusieurs machines. Une base reconstruite se compare à la base publiée : `base/construite/empreintes.csv` donne l'empreinte du contenu de chaque table, la publication aussi.
@@ -64,7 +75,7 @@ Le contrôle, le rapport de cohérence et la construction lisent plusieurs copie
 python3 outils/surveiller.py           # compare ce que publie chaque source à sa copie archivée
 ```
 
-GitHub lance cette veille chaque lundi et tient à jour un ticket « Sources à revoir » : jeux de données modifiés sur leur portail, fichiers dont le contenu a changé, nouveaux millésimes, adresses disparues. Une nouvelle version s'ajoute à la base en l'archivant puis en l'important ; les copies déjà archivées ne changent jamais.
+GitHub lance cette veille chaque lundi et tient à jour un [ticket « Sources à revoir »](https://github.com/g-pliberal/comptes-nationaux/issues?q=is%3Aissue+label%3Aveille). Il indique les jeux modifiés, les nouveaux millésimes, les adresses disparues et les sources que la veille n'a pas pu vérifier. Pour les classeurs XLSX et les séries SDMX de l'Insee, le rapport précise combien de valeurs numériques ont changé. Une nouvelle version s'ajoute à la base en l'archivant puis en l'important. Les copies déjà archivées ne changent jamais.
 
 ## Principes
 

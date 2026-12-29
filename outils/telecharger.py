@@ -23,7 +23,7 @@ import sys
 import urllib.error
 import urllib.request
 
-from commun import AGENT, BASE, DEPOT, RACINE
+from commun import AGENT, BASE, DEPOT, RACINE, empreinte_schema
 
 CONSTRUITE = BASE / "construite"
 API = f"https://api.github.com/repos/{DEPOT}/releases"
@@ -124,6 +124,10 @@ def main():
     if (octets, h.hexdigest()) != (fiche["base"]["octets"], fiche["base"]["sha256"]):
         partielle.unlink()
         sys.exit("la base décompressée n'a pas l'empreinte qu'annonce la publication")
+    # Les anciennes publications n'indiquaient pas encore l'empreinte des définitions SQL.
+    if "schema_sha256" in fiche["base"] and empreinte_schema(partielle) != fiche["base"]["schema_sha256"]:
+        partielle.unlink()
+        sys.exit("le schéma SQL ne correspond pas à celui qu'annonce la publication")
     partielle.replace(base)
     with (args.sortie / "empreintes.csv").open("w", newline="", encoding="utf-8") as f:
         ecrivain = csv.DictWriter(f, fieldnames=["table", "lignes", "sha256"], lineterminator="\n")

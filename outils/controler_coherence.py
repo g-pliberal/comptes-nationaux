@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Contrôle la cohérence des chiffres enregistrés et écrit controles/coherence.md et les conflits de subventions.
+"""Contrôle la cohérence des chiffres enregistrés et écrit controles/coherence.md et les alertes sur les subventions.
 
     python3 outils/controler_coherence.py
 
@@ -36,7 +36,7 @@ vérifie ce que disent les sources elles-mêmes :
    l'autre, et chaque collectivité contre les comptes de gestion que publie la DGCL et ses comptes individuels ; la TVA
    de chaque région, d'après l'OFGL et ses comptes individuels, et la part qui remplace sa dotation globale de
    fonctionnement ; les subventions d'investissement de l'État (DETR, DSIL, DPV, DSID), projet par projet, d'après la
-   DGCL, et la concordance des codes Insee et Siren des communes avec ceux de la liste de l'OFGL de l'exercice ;
+   DGCL, les répétitions et la concordance des noms et codes des communes avec la liste de l'OFGL de l'exercice ;
 12. les organismes publics : les listes et décomptes officiels des unités publiques, de l'Insee et de la DGCL, contre
    les unités dont la base a les comptes une à une ;
 13. les comptes individuels de la DGFiP : les identités que leurs maquettes énoncent, collectivité par collectivité, et
@@ -3024,34 +3024,43 @@ def tva_regions(detail_par_annee):
 def subventions_par_annee(listes):
     """Les subventions d'investissement de l'État, d'après la copie la plus récente de chaque exercice de la liste de la
     DGCL : ({exercice: {dotation: [projets, bénéficiaires, montant]}}, {exercice: inscription},
-    {exercice: {type de bénéficiaire: [projets, montant]}}, contrôles des communes par année, détail des conflits)."""
+    {exercice: {type de bénéficiaire: [projets, montant]}}, contrôles des communes par année, détails par contrôle)."""
     fichiers = {f["id"]: f for f in lire("tables/fichiers.csv")}
     retenues = {}
     for i in lire("tables/fichiers_subventions.csv"):
         if i["exercice"] not in retenues or i["version"] > retenues[i["exercice"]]["version"]:
             retenues[i["exercice"]] = i
-    par_dotation, par_type, controles, conflits = {}, {}, {}, []
+    par_dotation, par_type, controles = {}, {}, {}
+    details = {"conflits": [], "noms": [], "repetitions": [], "depassements": []}
     referentiel = lire("tables/dispositifs_subventions.csv")
     for exercice, inscrit in sorted(retenues.items()):
         _, lignes = subventions.projets(fichiers[inscrit["fichier_id"]], referentiel)
         dotations = collections.defaultdict(lambda: [0, set(), decimal.Decimal(0)])
         types = collections.defaultdict(lambda: [0, decimal.Decimal(0)])
         fiches = listes.get((COMMUNES, exercice), {})
-        par_insee = subventions.index_communes(fiches)
         effectifs, engagements = collections.Counter(), decimal.Decimal(0)
-        for numero, l in enumerate(lignes, start=2):
+        for numero, l, etat, siren_attendu, insee_attendu, autre, premiere in subventions.controles_projets(lignes, fiches):
             montant = l["montant"] or decimal.Decimal(0)
-            etat, siren_attendu, insee_attendu = subventions.verifier_beneficiaire(l, fiches, par_insee)
             effectifs[etat] += 1
+            depassement = subventions.depasse_cout(l)
+            projet = {"exercice": exercice, "fichier_id": inscrit["fichier_id"], "ligne_source": numero,
+                      "dispositif": l["dispositif"], "nom_declare": l["beneficiaire_nom"],
+                      "code_insee": l["beneficiaire_code_insee"], "siren": l["beneficiaire_siren"],
+                      "subvention_euros": l["montant"]}
             if etat == "conflit":
                 engagements += montant
-                conflits.append({"exercice": exercice, "fichier_id": inscrit["fichier_id"], "ligne_source": numero,
-                                 "dispositif": l["dispositif"], "nom_declare": l["beneficiaire_nom"],
-                                 "code_insee": l["beneficiaire_code_insee"], "siren_selon_insee": siren_attendu,
-                                 "nom_selon_insee": fiches[siren_attendu]["lbudg"], "siren": l["beneficiaire_siren"],
-                                 "insee_selon_siren": insee_attendu,
-                                 "nom_selon_siren": fiches[l["beneficiaire_siren"].strip()]["lbudg"],
-                                 "subvention_euros": l["montant"], "intitule": l["intitule"]})
+                details["conflits"].append(dict(projet, intitule=l["intitule"], siren_selon_insee=siren_attendu,
+                                                 nom_selon_insee=fiches[siren_attendu]["lbudg"],
+                                                 insee_selon_siren=insee_attendu,
+                                                 nom_selon_siren=fiches[l["beneficiaire_siren"].strip()]["lbudg"]))
+            if autre:
+                details["noms"].append(dict(projet, departement=l["beneficiaire_dep"],
+                                             nom_selon_codes=fiches[siren_attendu]["lbudg"], siren_selon_nom=autre,
+                                             insee_selon_nom=fiches[autre]["insee"], nom_ofgl=fiches[autre]["lbudg"]))
+            if premiere is not None:
+                details["repetitions"].append(dict(projet, repetition_de=premiere, cout_ht_euros=l["cout"]))
+            if depassement:
+                details["depassements"].append(dict(projet, cout_ht_euros=l["cout"]))
             entree = dotations[l["dispositif"]]
             entree[0] += 1
             if l["cle"]:
@@ -3063,15 +3072,15 @@ def subventions_par_annee(listes):
         par_dotation[exercice] = {d: [n, len(b), float(m)] for d, (n, b, m) in dotations.items()}
         par_type[exercice] = {g: [n, float(m)] for g, (n, m) in types.items()}
         controles[exercice] = effectifs, engagements
-    return par_dotation, retenues, par_type, controles, conflits
+    return par_dotation, retenues, par_type, controles, details
 
 
 def partie_subventions(listes):
     """Les subventions d'investissement que l'État accorde aux collectivités au titre de la DETR, de la DSIL, de la DPV
     et de la DSID, projet par projet, d'après la DGCL."""
-    par_dotation, retenues, par_type, controles, conflits = subventions_par_annee(listes)
+    par_dotation, retenues, par_type, controles, details = subventions_par_annee(listes)
     if not par_dotation:
-        return [], conflits
+        return [], details
     libelles = {d["dispositif"]: d["libelle"] for d in lire("tables/dispositifs_subventions.csv")}
     dotations = sorted({d for e in par_dotation.values() for d in e}, key=lambda d: (d.split()[0], d))
     exercices = sorted(par_dotation)
@@ -3105,7 +3114,9 @@ def partie_subventions(listes):
         r = retenues[e]
         lignes.append(f"| {e} | {r['version']} | {fr(int(r['projets']), 0)} | {fr(int(r['sans_beneficiaire']), 0)} | "
                       f"{fr(int(r['montants_illisibles']), 0)} | {fr(int(r['depassements']), 0)} |")
-    lignes += ["", "#### Vérification des communes bénéficiaires", "",
+    lignes += ["", "Le [détail des dépassements](subventions_depassements.csv) donne le coût hors taxe et la "
+               "subvention de chaque projet concerné.", "",
+               "#### Vérification des communes bénéficiaires", "",
                "Pour chaque projet de type « commune », on recherche le code Insee et le numéro Siren dans la "
                "liste des communes de l'OFGL du même exercice. Il y a conflit si les deux codes désignent chacun "
                "une commune différente sans ambiguïté. Les autres types de bénéficiaires sont hors de ce contrôle.", "",
@@ -3121,22 +3132,54 @@ def partie_subventions(listes):
                "`beneficiaire` vide. Seul l'état `concordant` confirme la correspondance des deux codes.", "",
                "Le [détail des conflits](subventions_conflits.csv) permet de retrouver chaque projet dans la copie "
                "de la DGCL. Le numéro de ligne compte les enregistrements CSV à partir de 1 pour l'en-tête. "
-               "Ces écarts portent sur l'identité du bénéficiaire et ne prouvent aucune perte d'argent.", ""]
+               "Ces écarts portent sur l'identité du bénéficiaire et ne prouvent aucune perte d'argent.", "",
+               "#### Noms à vérifier et lignes répétées", "",
+               "Même si les codes concordent, le [nom déclaré](subventions_noms.csv) peut correspondre à une autre "
+               "commune. On signale seulement une correspondance unique dans la liste OFGL du même exercice et du "
+               "même département, lorsque les deux sources s'accordent sur ce département. On neutralise la casse, "
+               "les accents, les ligatures, la ponctuation, les espaces multiples et les préfixes « commune », "
+               "« commune de » et « commune d' ». Ce rapprochement ne change aucune attribution.", "",
+               "Pour tous les types de bénéficiaires, le [détail des répétitions](subventions_repetitions.csv) "
+               "relie chaque ligne identique sur les douze champs bruts à sa première apparition dans le fichier. "
+               "Seules les occurrences après la première figurent dans les colonnes des répétitions. Une répétition "
+               "ne prouve pas un double paiement. Les contrôles peuvent se recouper et les totaux conservent "
+               "toutes les lignes.", "",
+               "| Exercice | Noms à vérifier | Engagements concernés (€) | Répétitions | Engagements répétés (€) |",
+               "|---|---:|---:|---:|---:|"]
+    for e in exercices + ["Total"]:
+        cellules = [e]
+        for controle in ("noms", "repetitions"):
+            montants = [p["subvention_euros"] for p in details[controle] if e == "Total" or p["exercice"] == e]
+            cellules.extend([fr(len(montants), 0), fr(sum(m for m in montants if m is not None), 2)])
+        lignes.append("| " + " | ".join(cellules) + " |")
+    signalees = collections.Counter((p["fichier_id"], p["ligne_source"])
+                                   for projets in details.values() for p in projets)
+    multiples = sum(n > 1 for n in signalees.values())
+    nombre = sum(int(r["projets"]) for r in retenues.values())
+    lignes += ["", f"Sur {fr(nombre, 0)} lignes, **{fr(len(signalees), 0)}** présentent au moins une des quatre "
+               "alertes détaillées (conflit de codes, nom à vérifier, répétition ou subvention supérieure au coût). "
+               f"Ce chiffre inclut les lignes cumulant plusieurs alertes ({fr(multiples, 0)}).", ""]
     dernier = exercices[-1]
     lignes += [f"Les bénéficiaires de {dernier}, selon leur type dans la source :", "",
                "| Type | Projets | Subventions |", "|---|---|---|"]
     for genre, (n, m) in sorted(par_type[dernier].items(), key=lambda e: -e[1][1]):
         lignes.append(f"| {genre} | {fr(n, 0)} | {millions(m)} |")
     lignes.append("")
-    return lignes, conflits
+    return lignes, details
 
 
-def ecrire_conflits(conflits):
-    """Toujours écrire l'en-tête, même quand les conflits d'une édition précédente sont résolus."""
-    champs = ["exercice", "fichier_id", "ligne_source", "dispositif", "nom_declare", "code_insee", "siren_selon_insee",
-              "nom_selon_insee", "siren", "insee_selon_siren", "nom_selon_siren", "intitule", "subvention_euros"]
-    ecrire(RAPPORT.with_name("subventions_conflits.csv"), champs, conflits,
-           cle=lambda l: (l["exercice"], l["ligne_source"]))
+def ecrire_details_subventions(details):
+    """Toujours écrire les en-têtes, même quand les alertes d'une édition précédente sont résolues."""
+    projet = ["exercice", "fichier_id", "ligne_source", "dispositif", "nom_declare", "code_insee"]
+    champs = {
+        "conflits": ["siren_selon_insee", "nom_selon_insee", "siren", "insee_selon_siren", "nom_selon_siren", "intitule"],
+        "noms": ["siren", "departement", "nom_selon_codes", "insee_selon_nom", "siren_selon_nom", "nom_ofgl"],
+        "repetitions": ["siren", "repetition_de", "cout_ht_euros"],
+        "depassements": ["siren", "cout_ht_euros"],
+    }
+    for controle, colonnes in champs.items():
+        ecrire(RAPPORT.with_name(f"subventions_{controle}.csv"), projet + colonnes + ["subvention_euros"],
+               details[controle], cle=lambda l: (l["exercice"], l["ligne_source"]))
 
 
 def partie_versements(derniers):
@@ -6225,7 +6268,7 @@ def rediger_rapport(derniers, listes):
     lignes += partie_sources(derniers) + partie_sommes(derniers) + partie_ventilations(derniers)
     lignes += partie_additivite(derniers) + partie_passerelles(derniers) + partie_ratios(derniers)
     lignes += partie_concordances(derniers) + partie_collectivites(derniers, listes)
-    dotations, conflits = partie_subventions(listes)
+    dotations, details_subventions = partie_subventions(listes)
     lignes += dotations + partie_organismes(derniers, listes)
     lignes += partie_comptes_individuels(listes) + partie_balances_etat(derniers) + partie_dette_negociable(derniers)
     lignes += partie_protection_sociale(derniers) + partie_budget_vote(derniers) + partie_recettes_votees(derniers)
@@ -6235,7 +6278,7 @@ def rediger_rapport(derniers, listes):
     lignes += partie_depenses_fiscales(derniers) + partie_niches_sociales(derniers)
     lignes += partie_engagements_hors_bilan(derniers) + partie_balances_collectivites()
     RAPPORT.parent.mkdir(exist_ok=True)
-    ecrire_conflits(conflits)
+    ecrire_details_subventions(details_subventions)
     RAPPORT.write_text("\n".join(lignes).rstrip("\n") + "\n", encoding="utf-8")
     print(f"écrit : {RAPPORT.relative_to(RACINE)}")
 

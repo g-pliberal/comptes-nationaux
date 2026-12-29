@@ -296,15 +296,15 @@ def valeur_archivee(fichier, emplacement, copies):
 
 def relire_valeurs(chemin, fichiers):
     """Relit chaque chiffre publié d'une table de chiffres dans sa copie archivée, à son emplacement, et compare :
-    (erreurs, nombre de chiffres relus, nombre de ceux dont la copie n'a pas encore de lecteur automatique)."""
-    erreurs, copies, relus, sans_lecteur = [], {}, 0, 0
+    (erreurs, nombre de chiffres relus). Un format non reconnu empêche de valider la table."""
+    erreurs, copies, relus, sans_lecteur = [], {}, 0, collections.Counter()
     for n, ligne in enumerate(lire(chemin), start=2):
         fichier = fichiers.get(ligne["fichier_id"])
         if ligne["nature"] != "publie" or fichier is None or not copie_presente(BASE / fichier["chemin"]):
             continue
         archive = valeur_archivee(fichier, ligne["emplacement"], copies)
         if archive == "sans lecteur":
-            sans_lecteur += 1
+            sans_lecteur[fichier["id"]] += 1
             continue
         lieu = f"{chemin}, ligne {n}"
         if archive is None:
@@ -315,25 +315,25 @@ def relire_valeurs(chemin, fichiers):
             erreurs.append(f"{lieu} : indicateur « {ligne['drapeau_source']} » différent de la copie archivée "
                            f"(« {archive[1]} »)")
         relus += 1
-    return erreurs, relus, sans_lecteur
+    for copie, nombre in sans_lecteur.items():
+        erreurs.append(f"{chemin}, {copie} : {nombre} chiffre(s) publié(s) sans lecteur automatique")
+    return erreurs, relus
 
 
 def controler_valeurs(tables, erreurs):
     """Relit chaque chiffre publié dans sa copie archivée, à son emplacement, et compare, une table de chiffres après
     l'autre, plusieurs à la fois.
 
-    Renvoie le nombre de chiffres relus et celui des chiffres dont la copie n'a pas encore de lecteur
-    automatique."""
-    relus = sans_lecteur = 0
+    Renvoie le nombre de chiffres relus."""
+    relus = 0
     ressources = ressources_chiffres()
-    for r, (trouvees, n, sans) in zip(ressources, en_parallele(
+    for trouvees, n in en_parallele(
             relire_valeurs, [(r["path"], {f["id"]: f for f in tables["fichiers"] if f["source_id"] in
                                           {l["source_id"] for l in tables[r["name"]]}}) for r in ressources],
-            poids=[len(tables[r["name"]]) for r in ressources])):
+            poids=[len(tables[r["name"]]) for r in ressources]):
         erreurs += trouvees
         relus += n
-        sans_lecteur += sans
-    return relus, sans_lecteur
+    return relus
 
 
 def etat_copie(chemin, sha256, octets):
@@ -539,7 +539,7 @@ def main():
     controler_references(ressources, tables, erreurs)
     nombre = controler_chiffres(tables, erreurs)
     controler_archives(tables, erreurs)
-    relus, sans_lecteur = controler_valeurs(tables, erreurs)
+    relus = controler_valeurs(tables, erreurs)
     relues = controler_collectivites(tables, erreurs)
     copies_individuelles, lignes_individuelles = controler_comptes_individuels(tables, erreurs)
     copies_balances, lignes_balances = controler_balances_etat(tables, erreurs)
@@ -553,7 +553,6 @@ def main():
         sys.exit(f"{len(erreurs)} erreur(s) : base non conforme.")
     print(f"Base conforme : {nombre} chiffres, {len(tables['fichiers'])} copies archivées intactes, "
           f"{relus} chiffres publiés relus dans leur copie archivée"
-          + (f", {sans_lecteur} sans lecteur automatique" if sans_lecteur else "")
           + (f" ; {lignes_relues(relues)} relues dans les leurs" if any(relues) else "")
           + (f" ; {copies_individuelles} copies des comptes individuels de la DGFiP relues, soit "
              f"{lignes_individuelles} lignes de collectivités" if copies_individuelles else "")

@@ -2,7 +2,7 @@
 
 Fichier généré par `outils/synthetiser.py` à partir de la base : ne pas le modifier à la main.
 
-Les tableaux reprennent les chiffres publiés dans la version la plus récente de chaque source, arrondis à l'affichage. Les parts en % d'un total, les écarts et les soldes de contrôle sont calculés à partir des chiffres publiés. Un déficit s'écrit avec le signe « − ». Pour relire un chiffre dans sa source, le chercher dans la table de la source citée sous chaque tableau (`base/tables/chiffres/<producteur>/<tableau>.csv`), qui donne son emplacement exact dans la copie archivée.
+Les tableaux reprennent les chiffres publiés dans la version archivée la plus récente de chaque source, arrondis à l'affichage. Les parts en % d'un total, les écarts et les soldes de contrôle sont calculés à partir des chiffres publiés. Un déficit s'écrit avec le signe « − ». Pour relire un chiffre dans sa source, le chercher dans la table de la source citée sous chaque tableau (`base/tables/chiffres/<producteur>/<tableau>.csv`), qui donne son emplacement exact dans la copie archivée.
 
 ## L'essentiel en 2025
 
@@ -128,7 +128,7 @@ Source : Insee, tableau 3.201 (`insee.t3201`, version du 2026-08-10).
 
 ## À quoi sert la dépense : les fonctions en 2024
 
-La dépense de l'ensemble des administrations publiques selon les dix fonctions de la classification internationale COFOG, de la plus grande à la plus petite ; 2024 est la dernière année publiée.
+La dépense de l'ensemble des administrations publiques selon les dix fonctions de la classification internationale COFOG, de la plus grande à la plus petite. La dernière année disponible dans le tableau 3.301 archivé est 2024.
 
 | Fonction | Milliards d'euros | % du total |
 |---|---:|---:|
@@ -144,7 +144,9 @@ La dépense de l'ensemble des administrations publiques selon les dix fonctions 
 | Protection de l'environnement | 30,3 | 1,8 |
 | **Dépenses totales** | 1 671,8 | 100,0 |
 
-Source : Insee, tableau 3.301 (`insee.t3301`, version du 2025-11-28).
+Pour 2024, le total provisoire du tableau 3.301 est inférieur de 914,2 M€ au total semi-définitif du tableau 3.215 repris dans la série annuelle.
+
+Sources : Insee, tableau 3.215 (`insee.t3215`, version du 2026-08-10) ; Insee, tableau 3.301 (`insee.t3301`, version du 2025-11-28).
 
 ## D'où vient l'argent : les recettes en 2025
 
@@ -156,17 +158,21 @@ Les recettes de l'ensemble des administrations publiques.
 | &nbsp;&nbsp;&nbsp;&nbsp;dont impôts sur la production et les importations (TVA, accises, taxes foncières…) | 470,4 | 30,1 |
 | &nbsp;&nbsp;&nbsp;&nbsp;dont impôts courants sur le revenu et le patrimoine (impôt sur le revenu, CSG, impôt sur les sociétés…) | 389,9 | 25,0 |
 | &nbsp;&nbsp;&nbsp;&nbsp;dont cotisations sociales nettes | 498,7 | 31,9 |
-| &nbsp;&nbsp;&nbsp;&nbsp;dont impôts en capital (droits de succession et de donation) | 21,7 | 1,4 |
+| &nbsp;&nbsp;&nbsp;&nbsp;dont impôts en capital (notamment les droits de succession et de donation) | 21,7 | 1,4 |
+| &nbsp;&nbsp;&nbsp;&nbsp;dont transferts de recettes fiscales | 0,0 | 0,0 |
+| &nbsp;&nbsp;&nbsp;&nbsp;dont correction pour impôts et cotisations dus non recouvrables | −6,7 | −0,4 |
 | Recettes de production | 130,9 | 8,4 |
 | Revenus de la propriété | 23,0 | 1,5 |
 | Autres transferts reçus | 34,5 | 2,2 |
 | **Recettes totales** | 1 562,5 | 100,0 |
 
+En 2025, les impôts et cotisations s'élèvent à 1 380,731 Md€ avant correction. L'Insee applique une correction de −6,675 Md€ pour les sommes non recouvrables, ce qui donne 1 374,056 Md€.
+
 Source : Insee, tableau 3.201 (`insee.t3201`, version du 2026-08-10).
 
 ## Les principaux prélèvements en 2025
 
-Les plus gros impôts et cotisations, tous bénéficiaires confondus, institutions de l'Union européenne comprises.
+Une sélection d'impôts et de cotisations, tous bénéficiaires confondus. Pour passer des impôts et cotisations sociales du tableau précédent aux prélèvements obligatoires, on retranche les cotisations sociales imputées et les crédits d'impôt et on ajoute les impôts perçus par l'Union européenne.
 
 | | Milliards d'euros | % des prélèvements obligatoires |
 |---|---:|---:|
@@ -178,6 +184,7 @@ Les plus gros impôts et cotisations, tous bénéficiaires confondus, institutio
 | Taxe foncière | 44,2 | 3,4 |
 | Accises sur les produits énergétiques (TICPE) | 30,5 | 2,3 |
 | Droits de succession et de donation | 21,1 | 1,6 |
+| Droits d'enregistrement (transactions immobilières et autres) | 20,2 | 1,5 |
 | Taxe sur les salaires | 17,6 | 1,3 |
 | **Ensemble des prélèvements obligatoires** | 1 305,1 | 100,0 |
 
@@ -219,7 +226,9 @@ Sources : 41 publications (Assemblée nationale (textes de loi) : `base/tables/c
 
 ## La sécurité sociale : les régimes de base en 2025
 
-Les recettes, les dépenses et le résultat de l'ensemble des régimes obligatoires de base de sécurité sociale, par branche, en milliards d'euros, d'après les tableaux d'équilibre présentés au Parlement. Les transferts entre branches s'annulent dans l'ensemble, qui n'est donc pas la somme des branches.
+Les recettes, les dépenses et le résultat de l'ensemble des régimes obligatoires de base de sécurité sociale, par branche, en milliards d'euros, d'après les tableaux d'équilibre présentés au Parlement. Les recettes et les dépenses de l'ensemble excluent les transferts entre branches. Les résultats des branches s'additionnent aux arrondis près.
+
+Le périmètre diffère de celui des administrations de sécurité sociale en comptabilité nationale. Les régimes de base comprennent le régime des fonctionnaires de l'État et excluent l'assurance chômage et les régimes complémentaires de retraite.
 
 | Branche | Recettes | Dépenses | Résultat |
 |---|---:|---:|---:|
@@ -259,7 +268,7 @@ Sources : Rapport de l'Observatoire des finances et de la gestion publique local
 
 ## La fonction publique
 
-Les agents des trois versants de la fonction publique au 31 décembre, en milliers de personnes, hors bénéficiaires de contrats aidés, d'après la DGAFP. La série a des ruptures, que disent les notes des chiffres.
+Les agents des trois versants de la fonction publique au 31 décembre en France hors Mayotte, en milliers de personnes, hors bénéficiaires de contrats aidés. La DGAFP reconstitue chaque série séparément pour les années anciennes. La somme des trois versants peut donc différer du total publié. Les notes des chiffres précisent les ruptures de série.
 
 | Versant | 1996 | 2000 | 2005 | 2010 | 2015 | 2020 | 2024 |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -272,7 +281,7 @@ Source : Rapport annuel sur l'état de la fonction publique, édition 2026 : don
 
 ## Ce que contient la base
 
-323 636 chiffres enregistrés un par un, chacun avec sa fiche d'identité et l'endroit exact où le relire dans la copie archivée de sa source :
+323 636 chiffres enregistrés un par un, chacun avec sa fiche d'identité et l'endroit exact où le relire dans la copie archivée de sa source. Les années couvertes comprennent les prévisions.
 
 | Producteur | Publications | Chiffres | Années couvertes |
 |---|---:|---:|---|

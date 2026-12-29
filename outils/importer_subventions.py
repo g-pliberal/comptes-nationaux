@@ -22,7 +22,8 @@ tables/fichiers_subventions.csv, avec le nombre de ses projets, de leurs bénéf
 version d'une copie est la date de dépôt du fichier sur data.gouv.fr.
 
 Le rapport de cohérence et la construction de la base comparent les deux identifiants des communes à ceux de la
-liste de l'OFGL du même exercice. Ce contrôle laisse les projets et les totaux de la source inchangés.
+liste de l'OFGL du même exercice. Le rapport signale aussi certains noms discordants et les lignes identiques.
+Ces contrôles laissent les projets et les totaux de la source inchangés.
 """
 
 import csv
@@ -30,6 +31,7 @@ import decimal
 import io
 import re
 import sys
+import unicodedata
 
 from commun import BASE, champs, ecrire, lire, ouvrir_copie
 
@@ -100,6 +102,60 @@ def verifier_beneficiaire(ligne, fiches, par_insee):
     return etat, siren_attendu, insee_attendu
 
 
+def nom_commune(nom):
+    """Nom de comparaison, sans développer les abréviations ni supprimer les articles du toponyme."""
+    nom = unicodedata.normalize("NFD", nom.upper().replace("Œ", "OE").replace("Æ", "AE"))
+    nom = "".join(c for c in nom if not unicodedata.combining(c))
+    nom = re.sub(r"[\W_]+", " ", nom).strip()
+    return re.sub(r"^COMMUNE (?:DE |D )?", "", nom)
+
+
+def index_noms_communes(fiches):
+    """(département OFGL, nom normalisé) → Siren de l'exercice, ou chaîne vide en cas d'homonymie."""
+    par_nom = {}
+    for siren, fiche in fiches.items():
+        nom = nom_commune(fiche.get("lbudg", ""))
+        if nom and fiche.get("dep_code"):
+            cle = fiche["dep_code"], nom
+            par_nom[cle] = siren if cle not in par_nom else ""
+    return par_nom
+
+
+def autre_commune_selon_nom(ligne, fiches, par_insee, par_nom):
+    """Pour une paire Insee/Siren déjà vérifiée concordante, signaler un nom qui désigne sans ambiguïté
+    une autre commune du même département. Ne jamais utiliser ce rapprochement pour attribuer un projet.
+    """
+    siren = ligne["beneficiaire_siren"].strip()
+    dep = fiches[siren].get("dep_code")
+    # La DGCL écrit par exemple 012 pour l'Aveyron (12 à l'OFGL). Ne pas assimiler des territoires distincts.
+    if not dep or ligne["beneficiaire_dep"].strip().zfill(3) != dep.zfill(3):
+        return ""
+    autre = par_nom.get((dep, nom_commune(ligne["beneficiaire_nom"])))
+    if autre and autre != siren and par_insee.get(fiches[autre]["insee"]) == autre:
+        return autre
+    return ""
+
+
+def controles_projets(lignes, fiches):
+    """Pour une copie DGCL et les communes OFGL de son exercice, fournir le numéro d'enregistrement (en-tête en 1),
+    le projet, les trois résultats de verifier_beneficiaire, le Siren d'une autre commune selon le nom (sinon "")
+    et le numéro de la première ligne de mêmes champs bruts en cas de répétition (sinon None).
+    """
+    par_insee = index_communes(fiches)
+    par_nom = index_noms_communes(fiches or {})
+    premieres = {}
+    for numero, ligne in enumerate(lignes, start=2):
+        etat, siren_attendu, insee_attendu = verifier_beneficiaire(ligne, fiches, par_insee)
+        autre = autre_commune_selon_nom(ligne, fiches, par_insee, par_nom) if etat == "concordant" else ""
+        champs_bruts = tuple(ligne[c] for c in ENTETE)
+        premiere = premieres.setdefault(champs_bruts, numero)
+        yield numero, ligne, etat, siren_attendu, insee_attendu, autre, premiere if premiere != numero else None
+
+
+def depasse_cout(ligne):
+    return ligne["montant"] is not None and ligne["cout"] is not None and ligne["montant"] > ligne["cout"]
+
+
 def projets(fichier, referentiel=None):
     """(exercice, lignes) d'une copie : chaque ligne, un dictionnaire des champs de la source, avec `cle`, le code du
     bénéficiaire, et les montants lus (`cout`, `montant`, Decimal ou None)."""
@@ -145,7 +201,7 @@ def inscription(fichier):
     if not lignes:
         sys.exit(f"{fichier['id']} : aucun projet")
     illisibles = sum(l["montant"] is None or l["cout"] is None for l in lignes)
-    depassements = sum(l["montant"] is not None and l["cout"] is not None and l["montant"] > l["cout"] for l in lignes)
+    depassements = sum(depasse_cout(l) for l in lignes)
     total = sum((l["montant"] for l in lignes if l["montant"] is not None), decimal.Decimal(0))
     return {"fichier_id": fichier["id"], "exercice": exercice, "version": version, "projets": str(len(lignes)),
             "beneficiaires": str(len({l["cle"] for l in lignes if l["cle"]})),

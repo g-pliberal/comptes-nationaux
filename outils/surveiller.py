@@ -31,6 +31,7 @@ import collections
 import concurrent.futures
 import datetime
 import hashlib
+import io
 import json
 import os
 import pathlib
@@ -41,9 +42,12 @@ import urllib.error
 import urllib.parse
 
 from archiver import date_annoncee, telecharger
-from commun import BASE, RELEASES, decoder_html, lire, morceaux, ouvrir_copie, texte_html
+from commun import (BASE, RELEASES, decoder_html, feuilles_xlsx, lire, lire_sdmx, lire_xlsx, morceaux, ouvrir_copie,
+                    texte_html)
 
-ESSAIS = 6  # une veille n'insiste pas autant qu'un archivage : une source muette aujourd'hui sera revue la prochaine fois
+# Une source indisponible sera revue la semaine suivante. Éviter qu'elle monopolise les six heures du traitement.
+ESSAIS = 2
+DELAI = 30  # secondes d'attente par opération réseau
 PAUSE = 0.5  # secondes entre deux requêtes à un même serveur
 
 PORTAIL = re.compile(r"https://(data\.ofgl\.fr|data\.economie\.gouv\.fr|data\.drees\.solidarites-sante\.gouv\.fr)"
@@ -89,14 +93,14 @@ def options_archivage(copie):
 
 
 def fiche_du_jeu(serveur, jeu):
-    return json.loads(telecharger(f"https://{serveur}/api/explore/v2.1/catalog/datasets/{jeu}", ESSAIS)[0])
+    return json.loads(telecharger(f"https://{serveur}/api/explore/v2.1/catalog/datasets/{jeu}", ESSAIS, DELAI)[0])
 
 
 def jeux_de_la_serie(serveur, serie):
     """Les identifiants des jeux du portail dont le nom commence par celui de la série."""
     requete = urllib.parse.urlencode({"where": f'startswith(dataset_id, "{serie}-")', "select": "dataset_id",
                                       "limit": 100})
-    reponse = json.loads(telecharger(f"https://{serveur}/api/explore/v2.1/catalog/datasets?{requete}", ESSAIS)[0])
+    reponse = json.loads(telecharger(f"https://{serveur}/api/explore/v2.1/catalog/datasets?{requete}", ESSAIS, DELAI)[0])
     return sorted(r["dataset_id"] for r in reponse["results"])
 
 
@@ -127,12 +131,20 @@ def surveiller_portail(serveur, copies, verifications):
             constats["disparues" if disparue else "muettes"].append((du_jeu[0]["source_id"],
                                                                      f"https://{serveur}/explore/dataset/{jeu}/", texte))
             continue
-        depassees = [c for c in exports if annoncee and (date_connue(c, verifications) or annoncee) < annoncee]
-        depassees += [c for c in jointes if modifie and date_connue(c, verifications, jointe=True) < modifie]
+        depassees, dates = [], []
+        for copie in du_jeu:
+            jointe = copie in jointes
+            date = modifie if jointe else annoncee
+            connue = date_connue(copie, verifications, jointe)
+            if not date or not connue:
+                constats["muettes"].append((copie["source_id"], copie["url"], "date de comparaison indisponible"))
+            elif connue < date:
+                depassees.append(copie)
+                dates.append(date)
         if depassees:
-            constats["jeux"].append({"source_id": du_jeu[0]["source_id"], "serveur": serveur, "jeu": jeu,
+            constats["jeux"].append({"source_id": depassees[0]["source_id"], "serveur": serveur, "jeu": jeu,
                                      "copies": depassees, "sur": len(du_jeu),
-                                     "date": (annoncee or modifie).isoformat()})
+                                     "date": max(dates).isoformat()})
     series = collections.defaultdict(set)
     for jeu in par_jeu:
         if trouve := MILLESIME.fullmatch(jeu):
@@ -176,13 +188,31 @@ def contenu_utile(chemin, contenu):
     return contenu
 
 
+def variation_insee(chemin, archive, recu):
+    """Compter les valeurs par adresse, sans conclure qu'une cellule déplacée est une révision du chiffre."""
+    def valeurs(contenu):
+        fichier = io.BytesIO(contenu)
+        if chemin.endswith(".xml"):
+            return {(serie, periode): float(obs["OBS_VALUE"])
+                    for serie, (_, observations) in lire_sdmx(fichier).items()
+                    for periode, obs in observations.items() if obs.get("OBS_VALUE")}
+        return {(feuille, case): v for feuille in feuilles_xlsx(fichier)
+                for case, v in lire_xlsx(fichier, feuille)[1].items() if isinstance(v, float)}
+
+    avant, apres = valeurs(archive), valeurs(recu)
+    if not avant or not apres:
+        raise ValueError("aucune valeur numérique")
+    return (len(apres.keys() - avant.keys()), len(avant.keys() - apres.keys()),
+            sum(avant[c] != apres[c] for c in avant.keys() & apres.keys()))
+
+
 def surveiller_fichiers(copies):
     """Les constats sur les fichiers d'un serveur : contenu changé, adresse disparue."""
     constats = collections.defaultdict(list)
     for copie in copies:
         time.sleep(PAUSE)
         try:
-            contenu, _ = telecharger(copie["url"], ESSAIS)
+            contenu, _ = telecharger(copie["url"], ESSAIS, DELAI)
         except Exception as e:
             disparue, texte = panne(e)
             constats["disparues" if disparue else "muettes"].append((copie["source_id"], copie["url"], texte))
@@ -193,7 +223,16 @@ def surveiller_fichiers(copies):
         with ouvrir_copie(BASE / copie["chemin"]) as f:
             archive = f.read()
         if contenu_utile(copie["chemin"], contenu) != contenu_utile(copie["chemin"], archive):
-            constats["fichiers"].append({"copie": copie, "sha256": empreinte, "octets": len(contenu)})
+            changement = {"copie": copie, "sha256": empreinte, "octets": len(contenu)}
+            if copie["source_id"].startswith("insee.") and copie["chemin"].endswith((".xml", ".xlsx")):
+                try:
+                    changement["variation"] = variation_insee(copie["chemin"], archive, contenu)
+                except Exception as e:
+                    # Une page d'erreur renvoyée avec le statut 200 ne doit pas être proposée à l'archivage.
+                    constats["muettes"].append((copie["source_id"], copie["url"],
+                                                f"contenu non vérifiable ({type(e).__name__})"))
+                    continue
+            constats["fichiers"].append(changement)
     return constats
 
 
@@ -221,12 +260,14 @@ def court(url, largeur=110):
 
 def rapport(constats, nombre):
     """Le rapport de ce qui a changé, en Markdown ; rien s'il n'y a rien à signaler."""
-    if not any(constats[n] for n in ("jeux", "fichiers", "millesimes", "disparues")):
+    if not any(constats[n] for n in ("jeux", "fichiers", "millesimes", "disparues", "muettes")):
         return ""
     lignes = ["# Sources à revoir", "",
-              f"`outils/surveiller.py` a comparé les {nombre} adresses archivées à ce que publient leurs sources. "
-              "Une source qui a changé ne change rien à la base : ses copies archivées restent intactes, et la nouvelle "
-              "version s'ajoute en l'archivant puis en l'important.", ""]
+              f"La veille porte sur {nombre} adresses archivées. Les copies existantes restent intactes. "
+              "On ajoute une nouvelle version en l'archivant puis en l'important.", ""]
+    if constats["muettes"]:
+        lignes += [f"**Vérification incomplète.** {len(constats['muettes'])} contrôle(s) sans résultat. "
+                   "Les sources concernées restent à vérifier.", ""]
     if constats["jeux"]:
         lignes += ["## Jeux de données modifiés sur leur portail", "",
                    "Le portail annonce une date de modification plus récente que celle des copies archivées. Un jeu peut "
@@ -239,12 +280,22 @@ def rapport(constats, nombre):
         lignes.append("")
     if constats["fichiers"]:
         lignes += ["## Fichiers dont le contenu a changé", "",
-                   "Le fichier reçu aujourd'hui n'a plus l'empreinte de sa copie archivée.", "",
+                   "Le fichier reçu diffère de sa copie. Cela peut aussi venir d'un changement de présentation.", "",
                    "| Source | Adresse | Copie archivée | Octets archivés | Octets reçus |", "|---|---|---|---|---|"]
         lignes += [f"| `{f['copie']['source_id']}` | {court(f['copie']['url'])} | `{f['copie']['id']}` | "
                    f"{f['copie']['octets']} | {f['octets']} |"
                    for f in sorted(constats["fichiers"], key=lambda f: f["copie"]["id"])]
         lignes.append("")
+        chiffres = sorted((f["copie"]["id"], *f["variation"]) for f in constats["fichiers"] if "variation" in f)
+        if chiffres:
+            lignes += ["### Valeurs numériques des fichiers de l'Insee", "",
+                       "La veille compare les nombres par feuille et cellule des classeurs ou par série et période "
+                       "des fichiers SDMX. Un changement de disposition peut déplacer des valeurs. "
+                       "Ces décomptes portent sur le fichier entier, y compris les valeurs hors du périmètre de la base.",
+                       "", "| Copie archivée | Ajouts | Retraits | Valeurs différentes au même endroit |",
+                       "|---|---:|---:|---:|"]
+            lignes += [f"| `{c}` | {a} | {r} | {m} |" for c, a, r, m in chiffres]
+            lignes.append("")
     if constats["millesimes"]:
         lignes += ["## Nouveaux millésimes", "",
                    "Un jeu d'un millésime plus récent que ceux que la base a archivés dans la même série.", "",
@@ -258,6 +309,12 @@ def rapport(constats, nombre):
                    "nouvelle adresse est à chercher.", "", "| Source | Adresse | Réponse |", "|---|---|---|"]
         lignes += [f"| `{s}` | {court(u)} | {t} |" for s, u, t in sorted(constats["disparues"])]
         lignes.append("")
+    if constats["muettes"]:
+        lignes += ["## Sources non vérifiées", "", "| Source | Adresse | Motif |", "|---|---|---|"]
+        lignes += [f"| `{s}` | {court(u)} | {t} |" for s, u, t in sorted(constats["muettes"])]
+        lignes.append("")
+    if not (constats["jeux"] or constats["fichiers"]):
+        return "\n".join(lignes)
     lignes += ["## Pour mettre la base à jour", "", "```sh",
                "python3 outils/surveiller.py --commandes > a_archiver.sh   # les commandes d'archivage",
                "sh a_archiver.sh                                           # archive ce qui a changé, vérifie le reste",
@@ -302,9 +359,9 @@ def main():
     journal = sys.stderr if args.commandes else sys.stdout
     for source, url, raison in sorted(constats["muettes"]):
         print(f"sans réponse : {source} {url} ({raison})", file=journal)
-    print(f"{len(copies)} adresses comparées : {len(constats['jeux'])} jeux de données modifiés, "
+    print(f"{len(copies)} adresses suivies : {len(constats['jeux'])} jeux de données modifiés, "
           f"{len(constats['fichiers'])} fichiers changés, {len(constats['millesimes'])} nouveaux millésimes, "
-          f"{len(constats['disparues'])} adresses disparues, {len(constats['muettes'])} sources sans réponse.",
+          f"{len(constats['disparues'])} adresses disparues, {len(constats['muettes'])} contrôles sans résultat.",
           file=journal)
     if texte and not args.rapport and not args.commandes:
         print("\n" + texte, end="")

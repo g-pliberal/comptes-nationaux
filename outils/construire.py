@@ -183,7 +183,7 @@ WHERE f.version = (SELECT MAX(g.version) FROM fichiers_rei g WHERE g.exercice = 
 CREATE VIEW v_subventions_investissement AS
 SELECT f.exercice, f.version, f.fichier_id, s.dispositif, d.libelle AS dispositif_libelle, d.programme,
        s.beneficiaire, s.type, s.siren, s.departement, s.nom, s.commune, s.intitule, s.cout_ht, s.subvention, s.taux,
-       s.controle_commune, s.ligne_source
+       s.controle_commune, s.ligne_source, s.insee_selon_nom, s.repetition_de
 FROM subventions_investissement s
 JOIN fichiers_subventions f ON f.rowid = s.lot
 JOIN dispositifs_subventions d ON d.dispositif = s.dispositif
@@ -346,7 +346,8 @@ POSTES_VERSEMENTS = [("versement", "TEXT"), ("niveau", "TEXT"), ("grandeur", "TE
 # les donne, et les montants en euros (vides s'ils sont absents ou illisibles ; le taux, aussi s'il est infini).
 SUBVENTIONS = [("lot", "INTEGER"), ("dispositif", "TEXT"), ("beneficiaire", "TEXT"), ("type", "TEXT"), ("siren", "TEXT"),
                ("departement", "TEXT"), ("nom", "TEXT"), ("commune", "TEXT"), ("intitule", "TEXT"), ("cout_ht", "REAL"),
-               ("subvention", "REAL"), ("taux", "REAL"), ("controle_commune", "TEXT"), ("ligne_source", "INTEGER")]
+               ("subvention", "REAL"), ("taux", "REAL"), ("controle_commune", "TEXT"), ("ligne_source", "INTEGER"),
+               ("insee_selon_nom", "TEXT"), ("repetition_de", "INTEGER")]
 # Les comptes individuels de la DGFiP : une ligne par collectivité et par variable que retient
 # tables/variables_comptes_individuels.csv, une valeur absente n'ayant pas de ligne. Une ligne ne porte que le numéro de
 # sa copie (`lot`, la ligne de fichiers_comptes_individuels) et celui de sa variable (`variable`, la ligne de
@@ -463,20 +464,21 @@ def lot_subventions(fichier, lot, fichier_communes):
     """Les projets d'une copie d'une liste de subventions ; `lot` est le numéro de ligne de la copie inscrite."""
     _, lignes = subventions.projets(fichier)
     fiches = ofgl.collectivites(fichier_communes)[0] if fichier_communes else {}
-    par_insee = subventions.index_communes(fiches)
 
     def reel(texte):
         m = subventions.montant(texte)
         return None if m is None else float(m)
 
     projets = []
-    for numero, l in enumerate(lignes, start=2):
-        etat, _, _ = subventions.verifier_beneficiaire(l, fiches, par_insee)
+    for numero, l, etat, _, _, autre_siren, premiere in subventions.controles_projets(lignes, fiches):
         # Conserver les deux identifiants déclarés même si on ne peut pas choisir entre eux.
         cle = None if etat in {"conflit", "ambigu"} else l["cle"] or None
+        # Le nom signale une piste à vérifier, sans changer l'attribution ni retrancher de répétition.
+        insee_selon_nom = fiches[autre_siren]["insee"] if autre_siren else None
         projets.append([lot, l["dispositif"], cle, l["beneficiaire_type"] or None, l["beneficiaire_siren"] or None,
                         l["beneficiaire_dep"] or None, l["beneficiaire_nom"] or None, l["beneficiaire_code_insee"] or None,
-                        l["intitule"] or None, reel(l["cout_ht"]), reel(l["subvention"]), reel(l["taux"]), etat, numero])
+                        l["intitule"] or None, reel(l["cout_ht"]), reel(l["subvention"]), reel(l["taux"]), etat, numero,
+                        insee_selon_nom, premiere])
     return [("subventions_investissement", projets)]
 
 
